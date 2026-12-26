@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), R = (a, b) => a + Math.random() * (b -
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
 const KEY = 'squishCity1';
-const S = { made: false, name: 'כרמל', money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, wal: 0, x: 1150, y: 635, voice: true, snd: true, tips: {},
+const S = { made: false, name: 'כרמל', money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, wal: 0, x: 1150, y: 635, voice: true, snd: true, tips: {},
   look: { skin: '#fbcba3', hs: 'long', h: 'long', hair: '#5a3425', eye: '#5a3425', out: 'dress', c1: '#ff6f9c', c2: '#4fb0e0', shoe: '#ffffff', acc: 'bow', lash: 1 } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { const l = { ...S.look, ...o.look }; Object.assign(S, o); S.look = l; } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -82,7 +82,7 @@ $('#bSet').onclick = function set() {
     m.querySelector('#v1').onclick = () => { S.snd = !S.snd; save(); set(); }; const b = m.querySelector('#v2'); if (b) b.onclick = () => { S.voice = !S.voice; hush(); save(); set(); };
     m.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { S.say = +b.dataset.say; save(); m.querySelectorAll('[data-say]').forEach(q => q.className = 'b ' + (q === b ? 'y' : 'w')); speak('סקווישי! אני אוהבת סקווישי.', 1); });
     m.querySelector('#v3').onclick = () => modal(`<h2>להתחיל מהתחלה?</h2><p>הכסף, הלבבות והאוסף יימחקו.</p><div class="row"><button class="b" data-x>לא, להמשיך לשחק</button><button class="b w" id="v4">כן, למחוק הכול</button></div>`, m => m.querySelector('#v4').onclick = () => {
-      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); resetCity(); maker(1);
+      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); resetCity(); maker(1);
     });
   });
 };

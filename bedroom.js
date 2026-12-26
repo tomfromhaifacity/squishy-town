@@ -91,5 +91,5 @@ function paint() {
   e.onpointerdown = v => { v.preventDefault(); try { e.setPointerCapture(v.pointerId); } catch (_) {} const q = at(v); if (stamp) { A2(c, stamp, ...q, .55); sfx.pop(); return; } p = q; ln(c, col, sz, ...p, p[0] + .1, p[1]); }; e.onpointermove = v => { if (!p) return; const q = at(v); ln(c, col, sz, ...p, ...q); p = q; }; e.onpointerup = e.onpointercancel = () => p = null;
   $('#pcl').onclick = () => { sfx.tap(); clr(); }; $('#hang').onclick = () => { S.paint = e.toDataURL('image/png'); save(); loadPaint(); confetti(); sfx.win(); tale('איזה ציור יפה! הוא תלוי על הקיר בחדר.'); };
 }
-RM.home.tabs.unshift(['לשחק בחדר', todo], ['לעצב את החדר', decorate], ['לצייר', paint]);
+RM.home.tabs.unshift(['לשחק בחדר', todo]); RM.home.tabs.splice(2, 0, ['לעצב את החדר', decorate], ['לצייר', paint]);
 RM.home.tabs.find(t => t[0] === 'הארון שלי')[1] = () => maker(2, () => tab(0));
