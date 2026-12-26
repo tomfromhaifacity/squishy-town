@@ -4,7 +4,7 @@ const FIN = {
   glit: ['נצנצים', 'עם נצנצים', 8, 0], gel: ['בועות ג׳ל', 'עם בועות ג׳ל', 10, 0], glow: ['זוהרים בחושך', 'שזוהר בחושך', 15, 0],
   silver: ['כסף', 'מכסף', 25, 1], rain: ['קשת', 'בצבעי הקשת', 40, 1], gold: ['זהב', 'מזהב', 100, 2], gal: ['חלל', 'מהחלל', 150, 2], dia: ['יהלום', 'מיהלום', 300, 2],
 };
-const TIER = ['נדיר', 'נדיר מאוד', 'נדיר מאוד מאוד'], FEM = ['panda', 'frog', 'ice', 'pizza', 'shroom'], BOXP = 12;
+const TIER = ['נדיר', 'נדיר מאוד', 'נדיר מאוד מאוד'], FEM = ['panda', 'frog', 'ice', 'pizza', 'shroom'], BOXP = 30;
 const finOf = id => id.split('.')[1], rollF = (r = Math.random()) => { for (const k of Object.keys(FIN).reverse()) { r -= 1 / FIN[k][2]; if (r < 0) return k; } return ''; };
 const withF = (id, f = rollF()) => f ? id + '.' + f : id;
 function rareSq(id) { const [b, f] = id.split('.'), s = SQ.find(s => s.id === b); return { ...s, id, f, n: `${s.n} ${f === 'glow' && FEM.includes(b) ? 'שזוהרת בחושך' : FIN[f][1]}` }; }
