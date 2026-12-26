@@ -30,7 +30,7 @@ function homeScene(c, H, t, dt) {
   c.fillStyle = M.wall; c.fillRect(-H, -300, 2 * H, 230); c.fillStyle = mix(M.wall, .14); for (let x = -Math.ceil(H / 60) * 60; x < H; x += 60) c.fillRect(x, -300, 30, 222);
   c.fillStyle = '#f0cfa8'; c.fillRect(-H, -72, 2 * H, 72); c.fillStyle = '#ffffff'; c.fillRect(-H, -78, 2 * H, 7);
   const wx = -H + 14; grp(c, () => { rr(c, wx, -232, 92, 92, 10, '#ffffff'); rr(c, wx + 7, -225, 78, 78, 6, nite > .5 ? '#2f3a7a' : '#a9e2f2'); st(c, `M${wx + 46}-222v72`, '#ffffff', 5); }, 2.2); el(c, wx + 66, -206, 10, 10, '#ffe98a');
-  const got = SQ.filter(s => S.col[s.id]).map(s => s.id), n = Math.min(got.length, Math.max(2, Math.floor((H - 30) / 48))); if (n) { grp(c, () => rr(c, H - 14 - n * 48, -164, n * 48 + 8, 10, 4, '#d99a55'), 2); for (let i = 0; i < n; i++) A(got[i], H - 34 - i * 48, -183, .42); }
+  const got = bestSq(), n = Math.min(got.length, Math.max(2, Math.floor((H - 30) / 48))); if (n) { grp(c, () => rr(c, H - 14 - n * 48, -164, n * 48 + 8, 10, 4, '#d99a55'), 2); for (let i = 0; i < n; i++) A(got[i], H - 34 - i * 48, -183, .42); }
   let fx = wx + 106; if (paintImg?.complete && paintImg.naturalWidth) { grp(c, () => rr(c, fx, -232, 90, 60, 4, '#ffcb3c'), 2); c.drawImage(paintImg, fx + 5, -227, 80, 50); fx += 100; } if (S.lego) { grp(c, () => rr(c, fx, -232, 80, 62, 4, '#e8483f'), 2); drawModel(c, S.lego, fx + 4, -228, 6, 1); }
   const it = Object.entries(M.put).map(([k, p]) => ({ k, x: p.x * H, y: p.y, w: FUR[k][2] })); const F = o => { if (!o.w) el(c, o.x, o.y + 40, 40, 6, '#5b342022'); A('f_' + o.k, o.x, o.y, o.w === 2 ? 1.6 : .92); if (grab?.k === o.k) { c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.beginPath(); c.arc(o.x, o.y, 54, 0, TAU); c.stroke(); } };
   it.filter(o => o.w).forEach(F);

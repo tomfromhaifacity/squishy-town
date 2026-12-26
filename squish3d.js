@@ -40,32 +40,52 @@ const SQ3 = (() => {
   // ===== צבע: מחושב לכל פיקסל, ולכן חד גם מקרוב =====
   const F = n => { const s = (+n).toFixed(4); return s; }, col = h => { const c = new T.Color(h).convertSRGBToLinear(); return `vec3(${F(c.r)},${F(c.g)},${F(c.b)})`; };
   function paint(m) {
-    let s = `vec3 K=${col(m.b)};float d,q;vec3 r=vRest;vec2 u;float fr=smoothstep(-.02,.03,r.z);float ink=0.;`;
+    let s = `vec3 K=${col(m.b)};float d,q;vec3 r=vRest;vec2 u;float fr=smoothstep(-.02,.03,r.z);float ink=0.;float fc=0.;`;
     const mixd = (c, soft = 0, fr = 1) => `q=${soft ? `(1.-smoothstep(${F(-soft)},${F(soft)},d))*.75` : '(1.-smoothstep(-1.,1.,d/max(fwidth(d),1e-4)))'}${fr ? '*fr' : ''};K=mix(K,${col(c)},q);`;
     for (const p of m.p) {
       const k = p[0];
       if (k === 'e') { const [, x, y, z, a, b, c, cl, ro = 0, so] = p; s += `u=r.xy-vec2(${F(x)},${F(y)});u=vec2(u.x*${F(Math.cos(ro))}+u.y*${F(Math.sin(ro))},u.y*${F(Math.cos(ro))}-u.x*${F(Math.sin(ro))});d=length(vec3(u/vec2(${F(a)},${F(b)}),(r.z-(${F(z)}))/${F(c)}))-1.;` + mixd(cl, so, 0); }
-      else if (k === 'f' || k === 'd') { const [, x, y, a, b, cl, ro = 0, so] = p; s += `u=r.xy-vec2(${F(x)},${F(y)});u=vec2(u.x*${F(Math.cos(ro))}+u.y*${F(Math.sin(ro))},u.y*${F(Math.cos(ro))}-u.x*${F(Math.sin(ro))});d=length(u/vec2(${F(a)},${F(b)}))-1.;` + mixd(cl, so, k === 'f'); if (cl === '#33201c') s += 'ink=max(ink,q);'; }
-      else if (k === 'l') { const [, x, y, X, Y, w, cl] = p; s += `u=vec2(${F(X - x)},${F(Y - y)});d=length(r.xy-vec2(${F(x)},${F(y)})-u*clamp(dot(r.xy-vec2(${F(x)},${F(y)}),u)/dot(u,u),0.,1.))-${F(w)};` + mixd(cl); }
-      else { const [, x, y, R, w, cl] = p; s += `u=r.xy-vec2(${F(x)},${F(y)});d=max(abs(length(u)-${F(R)})-${F(w)},u.y+${F(R * .25)});` + mixd(cl); }
+      else if (k === 'f' || k === 'd') { const [, x, y, a, b, cl, ro = 0, so] = p; s += `u=r.xy-vec2(${F(x)},${F(y)});u=vec2(u.x*${F(Math.cos(ro))}+u.y*${F(Math.sin(ro))},u.y*${F(Math.cos(ro))}-u.x*${F(Math.sin(ro))});d=length(u/vec2(${F(a)},${F(b)}))-1.;` + mixd(cl, so, k === 'f'); if (cl === '#33201c') s += 'ink=max(ink,q);'; if (FACE.test(cl)) s += 'fc=max(fc,q);'; }
+      else if (k === 'l') { const [, x, y, X, Y, w, cl] = p; s += `u=vec2(${F(X - x)},${F(Y - y)});d=length(r.xy-vec2(${F(x)},${F(y)})-u*clamp(dot(r.xy-vec2(${F(x)},${F(y)}),u)/dot(u,u),0.,1.))-${F(w)};` + mixd(cl); if (FACE.test(cl)) s += 'fc=max(fc,q);'; }
+      else { const [, x, y, R, w, cl] = p; s += `u=r.xy-vec2(${F(x)},${F(y)});d=max(abs(length(u)-${F(R)})-${F(w)},u.y+${F(R * .25)});` + mixd(cl) + 'fc=max(fc,q);'; }
     }
     return s;
   }
-  function material(id, m) {
+  // ===== חומרים מיוחדים =====
+  // K צבע, R חספוס, M מתכתיות, E אור עצמי, fc אזור הפנים (נשאר ברור). dv כיוון המבט, בתוך הסקווישי
+  const FACE = /^#(33201c|4a2a20|3d3548)$/, UD = { value: 0 };
+  const HASH = `vec3 h3(vec3 p){return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453);}
+vec3 GQ(vec3 n){mat3 m=mat3(.64,.48,-.6,-.6,.8,0.,.48,.36,.8);return normalize(m*(floor((n*m)*3.+.5)+.001));}
+vec3 hue(float h){return .5+.5*cos(6.2832*(h+vec3(0.,.33,.67)));}`;
+  const LUM = 'float L=sqrt(dot(K,vec3(.3,.55,.15)));';
+  const FX = {
+    gold: LUM + 'K=mix(vec3(1.,.66,.13)*mix(.3,1.15,L),K,fc);gM=1.-fc;gR=.2;gE=(1.-fc)*K*(.1+.3*smoothstep(-.2,1.,vNo.y))*vec3(1.,.85,.6);',
+    silver: LUM + 'K=mix(vec3(.86,.89,.94)*mix(.25,1.1,L),K,fc);gM=1.-fc;gR=.17;gE=(1.-fc)*K*(.04+.28*smoothstep(-.2,1.,vNo.y));',
+    glit: 'vec3 cl=floor(vRest*30.),hh=h3(cl);float on=step(.45,hh.x)*(1.-fc)*(1.-smoothstep(.3,.46,length(fract(vRest*30.)-.5)));K=mix(K,mix(vec3(1.),hue(hh.y),.35),on*.75);gM=on*.9;gR=mix(.42,.14,on);gN=(hh-.5)*1.5*on;gE=on*mix(vec3(1.),hue(hh.y),.45)*(.22+1.6*pow(max(0.,sin(dot(dv,hh*40.)+hh.z*6.3)),10.));',
+    rain: LUM + 'vec3 rb=pow(hue(vRest.y*.52+vRest.x*.2+.12),vec3(1.5));K=mix(rb*mix(.35,1.,L)+.03,K,fc);gR=.24;gE=(1.-fc)*hue(dot(dv,vNo)*1.4)*pow(1.-abs(dot(dv,vNo)),2.)*.35;',
+    gal: LUM + `float n1=ns(vRest*2.6+3.),n2=ns(vRest*5.+9.);vec3 g=mix(vec3(.09,.06,.42),vec3(.55,.1,.6),smoothstep(.3,.75,n1));g=mix(g,vec3(.08,.35,.8),smoothstep(.5,.85,n2)*.75);vec3 stz=vec3(0.);for(int i=0;i<5;i++){vec3 p=(vRest+dv*float(i)*.07)*(11.+float(i)*2.);vec3 c=floor(p),h=h3(c+float(i)*7.);float s=step(.72,h.x)*(1.-smoothstep(.02,.03+.13*h.y,length(fract(p)-.3-.4*h)));stz+=s*mix(vec3(1.),hue(h.z),.35);}K=mix(g*mix(.6,1.25,L)+.03,K,fc*.96);gE=(stz*1.1+g*.22)*(1.-fc);gR=.18;`,
+    dia: LUM + 'float f1=1.-abs(dot(dv,vNo));vec3 fn=GQ(vNo);gF=1.-fc;K=mix(vec3(.55,.86,1.)*mix(.5,1.05,L),K,fc);K+=(1.-fc)*(hue(dot(fn,vec3(1.7,2.3,1.1))+dot(dv,fn)*1.5)-.5)*.4;K=max(K,0.);gM=.45*(1.-fc);gR=.05;gE=(1.-fc)*(pow(max(0.,dot(reflect(dv,fn),normalize(vec3(-.4,.75,.55)))),14.)*vec3(1.6)+vec3(.1,.2,.26)*f1);',
+    gel: `vec3 rd=normalize(dv-vNo*.35),kk=K*vec3(.86,.96,1.);float dep=0.;vec3 bb=vec3(0.);for(int i=0;i<9;i++){vec3 p=(vRest+rd*(.04+float(i)*.085))*5.2;vec3 c=floor(p),h=h3(c);vec3 o=p-c-(.32+.36*h);float R=.13+.17*h.z,b=dot(o,rd),D=b*b-dot(o,o)+R*R;if(h.y>.3&&D>0.&&dep<.9){vec3 n=normalize(o+rd*(-b-sqrt(D)));float rim=pow(1.-abs(dot(n,rd)),2.);float hi=smoothstep(.86,.95,dot(n,normalize(vec3(-.45,.7,.55))));float a=(rim*.75+.14+hi)*(1.-float(i)*.075);bb+=(1.-dep)*a*vec3(.9,.98,1.);dep+=a*.6;}}K=mix(kk*.86+.02,K,fc);gE=(1.-fc)*(bb*.5+kk*pow(1.-abs(dot(dv,vNo)),1.6)*.35);gR=.07;`,
+    glow: LUM + 'vec3 gg=mix(vec3(.5,1.,.36),vec3(.35,1.,.75),smoothstep(-.6,.7,vRest.y));K=mix(mix(K,vec3(.45,.9,.4),.66),K,fc);gE=gg*mix(.16,1.,L)*(1.-fc)*(uDark*(1.15+.5*abs(dot(dv,vNo)))+.03)+fc*K*uDark*.05;',
+  };
+  function material(id, m, fin) {
     const mt = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .5, metalness: 0, clearcoat: .32, clearcoatRoughness: .34, envMapIntensity: .8, shadowSide: T.FrontSide });
-    mt.customProgramCacheKey = () => 'sq' + id;
+    if (fin) { mt.clearcoat = { gel: 1, dia: 1, rain: .8, gal: .9, gold: .5, silver: .5 }[fin] ?? .32; mt.clearcoatRoughness = fin === 'glit' ? .3 : .08; mt.envMapIntensity = { gold: 1.25, silver: 1.25, dia: 1.1, glit: 1.1 }[fin] ?? .8; }
+    mt.userData.env = mt.envMapIntensity; mt.customProgramCacheKey = () => 'sq' + id + (fin || '');
     mt.onBeforeCompile = s => {
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 rest;varying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=rest;');
+      s.uniforms.uDark = UD;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 rest;varying vec3 vRest,vPo,vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=rest;vPo=position;vNo=normal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest;
+varying vec3 vRest,vPo,vNo;uniform float uDark;
 float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
-        .replace('#include <color_fragment>', `{${paint(m)}diffuseColor.rgb=K;gInk=ink;}`).replace('void main() {', 'float gInk=0.;\nvoid main() {')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.16,gInk);')
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+${fin ? HASH : ''}`)
+        .replace('#include <color_fragment>', `{${paint(m)}${fin ? 'vec3 dv=normalize(vPo-cameraPosition);' + FX[fin] : ''}diffuseColor.rgb=K;gInk=max(ink,fc*${fin ? '1.' : '0.'});}`).replace('void main() {', 'float gInk=0.,gR=-1.,gM=0.,gF=0.;vec3 gE=vec3(0.),gN=vec3(0.);\nvoid main() {')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gR<0.?roughness:gR,.16,gInk);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
         // מרקם עדין של קצף
-        .replace('#include <normal_fragment_maps>', '{vec3 q=vRest*46.;float e=.35;float n0=ns(q);vec3 g=vec3(ns(q+vec3(e,0,0))-n0,ns(q+vec3(0,e,0))-n0,ns(q+vec3(0,0,e))-n0);normal=normalize(normal-g*.055*(1.-gInk));}')
+        .replace('#include <normal_fragment_maps>', '{vec3 q=vRest*46.;float e=.35;float n0=ns(q);vec3 g=vec3(ns(q+vec3(e,0,0))-n0,ns(q+vec3(0,e,0))-n0,ns(q+vec3(0,0,e))-n0);normal=normalize(normal-g*(gR<0.?.055:.012)*(1.-gInk)+gN);}' + (fin === 'dia' ? 'if(gF>.5)normal=normalize((viewMatrix*vec4(normalize(GQ(vNo)+vNo*.15),0.)).xyz);' : ''))
         // אור שחודר מעט פנימה, כמו בגומי רך
-        .replace('#include <output_fragment>', '{float fz=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.4);outgoingLight+=diffuseColor.rgb*(fz*.3+.05);}\n#include <output_fragment>');
+        .replace('#include <output_fragment>', '{float fz=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.4);outgoingLight+=diffuseColor.rgb*(fz*.3+.05)*(1.-gM)*(1.-uDark)+gE;}\n#include <output_fragment>');
     }; return mt;
   }
 
@@ -97,17 +117,18 @@ float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     const skin = out => { for (let u = 0; u < nv; u++) { let a = 0, b = 0, c = 0; for (let q = u * 8, e = q + 8; q < e; q++) { const s = w[q], i = wi[q] * 3; a += x[i] * s; b += x[i + 1] * s; c += x[i + 2] * s; } out[u * 3] = a; out[u * 3 + 1] = b; out[u * 3 + 2] = c; } };
     const volume = () => tets.reduce((s, t) => s + vol(t), 0) / tv.reduce((a, b) => a + b, 0); return { x, rest, v, cr, n, con, step, skin, floorY, volume, top: hi[1] };
   }
+  const mats = {}, matOf = full => { const [b, f] = full.split('.'); return mats[full] ||= material(b, M3[b], f); };
   function make(id) {
     if (cache[id]) { const c = cache[id]; c.sb.x.set(c.sb.rest); c.sb.v.fill(0); c.sb.cr.fill(0); c.sb.con.length = 0; return c; }
     const m = M3[id], f = sdf(m), g = mesh(f), geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(g.pos.slice(), 3).setUsage(T.DynamicDrawUsage)); geo.setAttribute('rest', new T.BufferAttribute(g.pos, 3)); geo.setIndex(g.ix); geo.computeVertexNormals();
-    const o = new T.Mesh(geo, material(id, m)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return cache[id] = { o, sb: soft(f, g.pos) };
+    const o = new T.Mesh(geo, matOf(id)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return cache[id] = { o, sb: soft(f, g.pos) };
   }
 
   // ===== הצגה ומגע =====
   function mount(el, id) {
-    if (cur) cur.stop(); const { o, sb } = make(id), cv = ren.domElement, geo = o.geometry, P = geo.attributes.position; let on = 1, last = performance.now(), acc = 0, yaw = -.32, pit = .2, ty = yaw, tp = pit, act = null; scene.add(o); floor.position.y = sb.floorY; el.replaceChildren(cv);
+    if (cur) cur.stop(); const { o, sb } = make(id.split('.')[0]), cv = ren.domElement, geo = o.geometry, P = geo.attributes.position; const mat = o.material = matOf(id), dim = d => { UD.value = d; light.intensity = d ? .05 : 1.5; mat.envMapIntensity = mat.userData.env * (d ? .05 : 1); floor.visible = !d; el.classList.toggle('dark', !!d); }; dim(0); let on = 1, last = performance.now(), acc = 0, yaw = -.32, pit = .2, ty = yaw, tp = pit, act = null; scene.add(o); floor.position.y = sb.floorY; el.replaceChildren(cv);
     const ptr = new Map(), ray = new T.Raycaster(); const aim = e => { const b = cv.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - b.left) / b.width * 2 - 1, y: 1 - (e.clientY - b.top) / b.height * 2 }, cam); return b; };
-    const S = { id, sb, ptr, stop() { on = 0; scene.remove(o); for (const h of ['down', 'move', 'up', 'cancel']) cv['onpointer' + h] = null; if (cur === S) cur = null; } }; cur = S;
+    const S = { id, sb, ptr, dark() { dim(UD.value ? 0 : 1); return UD.value; }, stop() { on = 0; scene.remove(o); for (const h of ['down', 'move', 'up', 'cancel']) cv['onpointer' + h] = null; if (cur === S) cur = null; } }; cur = S;
     cv.onpointerdown = e => { e.preventDefault(); au(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} const b = aim(e); geo.computeBoundingSphere(); const h = ray.intersectObject(o)[0]; if (!h) { ptr.set(e.pointerId, { rot: 1, x: e.clientX, y: e.clientY }); return; }
       const w = [], x0 = sb.x.slice(), s2 = 2 * .33 * .33; for (let i = 0; i < sb.n; i++) { const d = (x0[i * 3] - h.point.x) ** 2 + (x0[i * 3 + 1] - h.point.y) ** 2 + (x0[i * 3 + 2] - h.point.z) ** 2, q = Math.exp(-d / s2); if (q > .04) w.push([i * 3, q]); }
       const g = { x: e.clientX, y: e.clientY, t: 0, D: V(0, 0, 0), dr: V(0, 0, 0), fw: ray.ray.direction.clone(), k: 2 * Math.tan(cam.fov * Math.PI / 360) * h.distance / b.height }; g.c = x => { for (const [i, q] of w) { const s = Math.min(1, q * 1.3) * .7; x[i] += (x0[i] + g.D.x * q - x[i]) * s; x[i + 1] += (x0[i + 1] + g.D.y * q - x[i + 1]) * s; x[i + 2] += (x0[i + 2] + g.D.z * q - x[i + 2]) * s; } }; sb.con.push(g.c); ptr.set(e.pointerId, g); cv.style.cursor = 'grabbing'; sfx.sq(); };

@@ -341,4 +341,6 @@ if (S.made && !S.tips.v4) {
   const old = S.tips.v2, nw = old ? (S.tips.v3 ? ['library'] : ['grocery', 'library']) : ['library', 'grocery', 'cinema', 'lego', 'luna', 'ice', 'pets']; S.tips.v2 = S.tips.v3 = S.tips.v4 = 1; save();
   modal(`<h2>${nw.length === 1 ? 'נפתחה ספרייה!' : 'העיר גדלה!'}</h2><p>${nw.length === 1 ? 'יש בה סיפורים עם שאלות וחידות חשבון. לוחצים על המפה כדי להגיע:' : 'נפתחו מקומות חדשים. לוחצים על המפה כדי להגיע:'}</p><div class="places">${nw.map(i => B.find(b => b.id === i)).map(b => `<div class="it">${ic(b.ic, 72)}${b.n}</div>`).join('')}</div><div class="row"><button class="b" data-x>יאללה!</button></div>`);
 }
+else if (S.made && !S.tips.v5) modal(`<h2>הגיעו סקווישי נדירים!</h2><p>זהב, כסף, נצנצים, בועות ג׳ל ועוד. מחפשים אותם בקופסת ההפתעה בחנות הסקווישי:</p><div class="places">${['cat.gold', 'heart.gel', 'bunny.rain', 'bear.glow'].map(i => `<div class="it">${ic(i, 72)}</div>`).join('')}</div><div class="row"><button class="b" data-x>יאללה!</button></div>`);
+S.tips.v5 = 1;
 requestAnimationFrame(frame);

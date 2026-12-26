@@ -138,7 +138,7 @@ function eatMenu(list, sip) {
 }
 const eatMenu2 = (l, sip) => { eatMenu(l, sip); hush(); tale('היה טעים! עכשיו יש לך המון כוח.'); };
 // ===== הבית =====
-function homeCol() { tale(colN() ? `ברוכה הבאה הביתה, ${S.name}!` : 'עוד אין לך סקווישי. בחנות הסקווישי יש המון!'); put(`<p class="big">יש לך ${colN()} מתוך ${SQ.length}</p>${colGrid()}`); colBind(pan()); }
+function homeCol() { tale(allN() ? `ברוכה הבאה הביתה, ${S.name}!` : 'עוד אין לך סקווישי. בחנות הסקווישי יש המון!'); put(`<p class="big">יש לך ${allN()} מתוך ${TOT}</p><div id="cg"></div>`); colUI($('#cg')); }
 
 // ===== משחקיה =====
 function memory() {
@@ -167,13 +167,13 @@ function catcher() {
 const pt2 = (c, x, y) => { c.save(); c.translate(x, y); grp(c, () => { pt(c, 'M-52 0H52L40 42H-40z', '#d99a55'); st(c, 'M-46 14H46M-43 28H43M-20 2l4 38M20 2l-4 38', '#b5763a', 3); rr(c, -56, -7, 112, 13, 6, '#f0bd7f'); }); c.restore(); };
 function claw() {
   tale('כל ניסיון עולה 3 שקלים. עצרי את הזרוע מעל סקווישי!'); put('<canvas class="play"></canvas><div class="row"><button class="b" id="dr">להפעיל ב־3 ₪</button></div>');
-  let st8 = 0, x = .5, d = 1, y = 0, got = null; const pr = shuf(SQ).slice(0, 6).map((s, i) => ({ id: s.id, x: .14 + i * .144 })); const b = $('#dr');
+  let st8 = 0, x = .5, d = 1, y = 0, got = null; const pr = shuf(SQ).slice(0, 6).map((s, i) => ({ id: withF(s.id), x: .14 + i * .144 })); const b = $('#dr');
   b.onclick = () => { if (!st8) { if (S.money < 3) { sfx.bad(); toast('צריך 3 ₪. משחק הזיכרון נותן כסף!', 1); return; } pay(-3); st8 = 1; sfx.good(); b.textContent = 'לתפוס!'; } else if (st8 === 1) { st8 = 2; b.disabled = true; tone(600, .8, 'sine', .08, 0, 200); } };
   game(clamp(innerHeight * .34, 230, 380), (c, w, h, dt) => {
     c.fillStyle = '#274b63'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) el(c, (i * 97) % w, (i * 53) % (h * .6), 3, 3, '#ffffff44'); rr(c, 0, 0, w, 22, 0, '#ffcb3c'); rr(c, 0, h - 26, w, 26, 0, '#ff8fb1');
     if (st8 === 1) { x += d * dt * .3; if (x > .9 || x < .1) { d *= -1; x = clamp(x, .1, .9); } }
     const bot = h - 98; if (st8 === 2) { y += dt * 190; if (y >= bot - 40) { y = bot - 40; const p = pr.filter(p => !p.g).sort((a, q) => Math.abs(a.x - x) - Math.abs(q.x - x))[0]; if (p && Math.abs(p.x - x) < .058) { got = p; p.g = 1; } st8 = 3; } }
-    if (st8 === 3) { y -= dt * 150; if (y <= 0) { y = 0; st8 = 0; b.disabled = false; b.textContent = 'עוד פעם ב־3 ₪'; if (got) { const s = sq(got.id); addSq(got.id); sfx.win(); confetti(); rm.happy = 2; tale(`יש! זכית בסקווישי ${s.n}!`); const g = got; got = null; modal(`<h2>זכית ב${s.n}!</h2>${sq3(s.id)}<br><div class="row"><button class="b" data-x>יש!</button></div>`); g.x = -1; if (pr.every(p => p.g)) claw(); } else { sfx.bad(); tale('אוי, כמעט! אפשר לנסות שוב.'); } } }
+    if (st8 === 3) { y -= dt * 150; if (y <= 0) { y = 0; st8 = 0; b.disabled = false; b.textContent = 'עוד פעם ב־3 ₪'; if (got) { const s = sq(got.id); addSq(got.id); sfx.win(); confetti(); rm.happy = 2; tale(`יש! זכית בסקווישי ${s.n}!`); const g = got; got = null; modal(`<h2>זכית ב${s.n}!</h2>${badge(s.id)}${sq3(s.id)}<br><div class="row"><button class="b" data-x>יש!</button></div>`); g.x = -1; if (pr.every(p => p.g)) claw(); } else { sfx.bad(); tale('אוי, כמעט! אפשר לנסות שוב.'); } } }
     for (const p of pr) if (!p.g) A2(c, p.id, p.x * w, h - 56, Math.min(.72, w / 700)); const X = x * w, Y = y + 58; ln(c, '#dfe6ee', 6, X, 18, X, Y - 16); if (got) A2(c, got.id, X, Y + 40, Math.min(.72, w / 700)); el(c, X, Y - 10, 16, 12, '#ff4f7f'); const o = st8 === 3 || got ? 6 : 16; st(c, `M${X - 8} ${Y - 6}L${X - 22 - o / 2} ${Y + 14}L${X - o} ${Y + 32}M${X + 8} ${Y - 6}L${X + 22 + o / 2} ${Y + 14}L${X + o} ${Y + 32}`, '#dfe6ee', 6);
     c.fillStyle = '#ffffff18'; c.beginPath(); c.moveTo(w * .1, 22); c.lineTo(w * .22, 22); c.lineTo(w * .08, h); c.lineTo(-w * .04, h); c.fill();
   });

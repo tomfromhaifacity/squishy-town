@@ -53,8 +53,8 @@ function roomMoney() { const e = $('#rm'); if (e) e.textContent = S.money; }
 function love(n = 1) { S.hearts += n; hud(); save(); fly(`<span dir="ltr">+${n}</span>${ic('heartI', 36)}`, innerWidth / 2 + 90); }
 function gift() { // מתנה על כל 5 לבבות
   const g = Math.floor(S.hearts / 5); if (g <= S.gift) return; S.gift = g;
-  const s = pick(SQ.filter(s => !S.col[s.id]).concat(SQ.every(s => S.col[s.id]) ? SQ : [])); addSq(s.id); confetti(); sfx.win();
-  modal(`<h2>מתנה מהעיר!</h2><p>עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!</p>${sq3(s.id)}<br><div class="row"><button class="b" data-x>איזה כיף!</button></div>`); speak(`עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!`);
+  const s = sq(withF(pick(SQ.filter(s => !S.col[s.id]).concat(SQ.every(s => S.col[s.id]) ? SQ : [])).id)); addSq(s.id); confetti(); sfx.win();
+  modal(`<h2>מתנה מהעיר!</h2><p>עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!</p>${badge(s.id)}${sq3(s.id)}<br><div class="row"><button class="b" data-x>איזה כיף!</button></div>`); speak(`עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!`);
 }
 function addSq(id) { S.col[id] = (S.col[id] || 0) + 1; save(); }
 let tT; function toast(s, talk) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); if (talk) speak(s); }
@@ -68,14 +68,14 @@ function dialog(look, name, text, opts = [['בסדר']]) {
   d.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { sfx.tap(); hush(); d.hidden = true; opts[b.dataset.i][1]?.(); });
 }
 function modal(html, on) {
-  const m = $('#modal'); m.hidden = false; m.innerHTML = `<div class="card" role="dialog">${html}</div>`; hyd(m); squish(m); m.querySelectorAll('.box3').forEach(b => SQ3.upgrade(b, b.dataset.id).then(s => { if (s) m.querySelectorAll('.tools').forEach(t => t.hidden = false); })); m.querySelectorAll('[data-t3]').forEach(b => b.onclick = () => SQ3.cur?.act(b.dataset.t3));
+  const m = $('#modal'); m.hidden = false; m.innerHTML = `<div class="card" role="dialog">${html}</div>`; hyd(m); squish(m); m.querySelectorAll('.box3').forEach(b => SQ3.upgrade(b, b.dataset.id).then(s => { if (s) m.querySelectorAll('.tools').forEach(t => t.hidden = false); })); m.querySelectorAll('[data-t3]').forEach(b => b.onclick = () => SQ3.cur?.act(b.dataset.t3)); m.querySelectorAll('[data-dark]').forEach(b => b.onclick = () => { sfx.tap(); b.textContent = SQ3.cur?.dark() ? 'להדליק את האור' : 'לכבות את האור'; });
   m.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { sfx.tap(); m.hidden = true; m.innerHTML = ''; }); on?.(m);
 }
 const busy = () => !$('#room').hidden || !$('#make').hidden || !$('#dlg').hidden || !$('#modal').hidden;
 
 // סקווישי שאפשר למעוך
 const sqBig = (id, s = 220) => ic(id, s, 'sq');
-const sq3 = (id, big) => `<div class="box3 ${big ? 'big3' : ''}" data-id="${id}">${ic(id, 190, 'sq')}</div><div class="row tools" hidden>${[['press', 'למעוך'], ['pull', 'למתוח'], ['twist', 'לסחוט']].map(t => `<button class="b y" data-t3="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+const sq3 = (id, big) => `<div class="box3 ${big ? 'big3' : ''}" data-id="${id}">${ic(id, 190, 'sq')}</div><div class="row tools" hidden>${[['press', 'למעוך'], ['pull', 'למתוח'], ['twist', 'לסחוט']].map(t => `<button class="b y" data-t3="${t[0]}">${t[1]}</button>`).join('')}${finOf(id) === 'glow' ? '<button class="b" data-dark>לכבות את האור</button>' : ''}</div>`;
 function squish(root) {
   root.querySelectorAll('.sq').forEach(e => {
     if (e.dataset.q) return; e.dataset.q = 1; let sx, sy;
@@ -84,10 +84,8 @@ function squish(root) {
     e.onpointerup = e.onpointercancel = () => { if (!e.classList.contains('p')) return; e.classList.remove('p'); e.style.transform = ''; sfx.un(); };
   });
 }
-const colGrid = () => `<div class="g">${SQ.map(s => { const n = S.col[s.id]; return `<button class="it ${n ? '' : 'no'}" ${n ? `data-sq="${s.id}"` : 'disabled'}>${n > 1 ? `<span class="n">${n}</span>` : ''}${ic(s.id, 72)}${n ? s.n : '?'}</button>`; }).join('')}</div>`;
 const colN = () => SQ.filter(s => S.col[s.id]).length;
-function colBind(root) { root.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => { const s = sq(b.dataset.sq); speak(s.n); modal(`<h2>${s.n}</h2><p>לוחצים, מושכים ומועכים. גוררים את הרקע כדי לסובב.</p>${sq3(s.id, 1)}<div class="row"><button class="b" data-x>סיימתי</button></div>`); }); }
-$('#bCol').onclick = () => { sfx.tap(); modal(`<h2>האוסף שלי</h2><p>יש לך ${colN()} מתוך ${SQ.length} סקווישי</p>${colGrid()}<br><div class="row"><button class="b" data-x>לסגור</button></div>`, colBind); };
+$('#bCol').onclick = () => { sfx.tap(); modal(`<h2>האוסף שלי</h2><p>יש לך ${allN()} מתוך ${TOT} סקווישי</p><div id="cg"></div><br><div class="row"><button class="b" data-x>לסגור</button></div>`, m => colUI(m.querySelector('#cg'))); };
 $('#bSet').onclick = function set() {
   sfx.tap(); modal(`<h2>קול והגדרות</h2><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div>${heb ? `${hebs().length > 1 ? `<p style="margin-top:18px">איזה קול נעים יותר?</p><div class="row">${hebs().map(v => `<button class="b ${v === heb ? 'y' : 'w'}" data-vn="${esc(v.name)}">${esc(v.name.replace(/^(Microsoft|Google) /, '').slice(0, 22))}</button>`).join('')}</div>` : ''}<p style="margin-top:18px">איך הכי נכון לומר סקווישי? לוחצים, שומעים ובוחרים:</p><div class="row">${SAY.map((_, i) => `<button class="b ${(S.say ?? 0) === i ? 'y' : 'w'}" data-say="${i}">קול ${i + 1}</button>`).join('')}</div>` : ''}<br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v5">קוד שמירה</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
     m.querySelector('#v1').onclick = () => { S.snd = !S.snd; save(); set(); }; const b = m.querySelector('#v2'); if (b) b.onclick = () => { S.voice = !S.voice; hush(); save(); set(); };
