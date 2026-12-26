@@ -55,7 +55,7 @@ function scene(cv, r, dt) {
   rm.happy = Math.max(0, rm.happy - dt);
   const u = rm.cust; if (u) { const d = u.to - u.x, m = Math.abs(d) > 3; if (m) u.x += Math.sign(d) * Math.min(Math.abs(d), 190 * dt); else if (u.cb) { const f = u.cb; u.cb = 0; f(); } c.save(); c.translate(u.x, -10); const q = u.look.kid ? .95 : 1.1; c.scale(q, q); drawPerson(c, u.look, { idle: t, t, moving: m, dx: m ? Math.sign(d) : .6, wave: u.joy, item: u.item, hold: u.item, blink: t % 3.3 < .13 }); c.restore(); }
 }
-const enter = cb => { const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; rm.cust = { look: randLook(Math.random() < .5), x: -H - 50, to: -Math.min(90, H * .5), cb }; };
+const enter = (cb, girl) => { const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; rm.cust = { look: randLook(Math.random() < .5, girl), x: -H - 50, to: -Math.min(90, H * .5), cb }; };
 const leave = (item, next) => { const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; Object.assign(rm.cust, { joy: 1, item }); rm.happy = 1.4; later(() => { if (rm.cust) Object.assign(rm.cust, { joy: 0, to: -H - 60, cb: () => { rm.cust = null; later(next, 300); } }); }, 1300); };
 const THX = ['תודה רבה!', 'וואו, איזה יופי!', 'תודה, את מקסימה!', 'בדיוק מה שרציתי!', 'איזה שירות טוב!'];
 

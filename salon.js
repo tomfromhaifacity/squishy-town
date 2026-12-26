@@ -52,7 +52,7 @@ function nailJob() {
       if (bad) { sfx.bad(); return tale('כמעט! ' + bad); }
       dry(() => { rm.lv++; sfx.good(); tale(pick(THX)); pay(8); leave('polish', nailJob); });
     });
-  });
+  }, 1);
 }
 function nailMine() {
   tale('איזה לק בא לך היום?');

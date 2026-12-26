@@ -6,7 +6,7 @@ const KEY = 'squishCity1';
 const S = { made: false, name: 'כרמל', money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, wal: 0, x: 1150, y: 635, voice: true, snd: true, tips: {},
   look: { skin: '#fbcba3', hs: 'long', h: 'long', hair: '#5a3425', eye: '#5a3425', out: 'dress', c1: '#ff6f9c', c2: '#4fb0e0', shoe: '#ffffff', acc: 'bow', lash: 1 } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { const l = { ...S.look, ...o.look }; Object.assign(S, o); S.look = l; } } catch (e) {}
-delete S.nik; // הגדרה ישנה: ההקראה תמיד מנוקדת
+delete S.nik; delete S.say; delete S.vn; // הגדרות ישנות: יש דיבוב אחד, תמיד מנוקד
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 window.claude?.hot?.snapshot?.(() => S);
 
@@ -27,11 +27,11 @@ const MEL = [523, 0, 659, 784, 0, 659, 587, 0, 523, 0, 440, 523, 0, 587, 0, 0, 4
 setInterval(() => { if (!S.snd || !AC || AC.state !== 'running' || document.hidden || !S.made) return; const f = MEL[mi % 32]; if (f) tone(f, .3, 'triangle', .022); if (mi % 4 === 0) tone([131, 165, 110, 147, 98, 123, 131, 98][(mi / 4 | 0) % 8], .5, 'sine', .035); mi++; }, 270);
 
 // הקראה בעברית (אם יש קול עברי במכשיר)
-const hebs = () => speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)); let heb = null; const loadV = () => { try { const a = hebs(); heb = a.find(v => v.name === S.vn) || a.find(v => /premium|enhanced|natural|משופר/i.test(v.name)) || a[0] || heb; } catch (e) {} }; loadV();
+const hebs = () => speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)); let heb = null; const loadV = () => { try { const a = hebs(); heb = a.find(v => /premium|enhanced|natural|משופר/i.test(v.name)) || a[0] || heb; } catch (e) {} }; loadV();
 try { speechSynthesis.addEventListener('voiceschanged', loadV); } catch (e) {}
-// "סקווישי" כמו squishy באנגלית: סְקְ־וִּי־שִׁי עם צליל W. קולות שונים קוראים אחרת, ולכן אפשר לבחור בהגדרות
-const SAY = ['סְקוּאִישִׁי', 'squishy', 'סְקְוִישִׁי', 'סְקוּוִישִׁי'];
-function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const t = nikud(sayH(s)).replace(/([א-ת]?)סקווישי/g, (_, p) => (p === 'ה' ? 'הַ' : p === 'ב' ? 'בְּ' : p) + (p && S.say === 1 ? '־' : '') + SAY[S.say ?? 0]), u = new SpeechSynthesisUtterance(t); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+// "סקווישי" כמו squishy באנגלית, עם צליל W
+const SAY = 'סְקוּאִישִׁי';
+function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const t = nikud(sayH(s)).replace(/([א-ת]?)סקווישי/g, (_, p) => (p === 'ה' ? 'הַ' : p === 'ב' ? 'בְּ' : p) + SAY), u = new SpeechSynthesisUtterance(t); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // קוד שמירה: מעביר את ההתקדמות למכשיר אחר, או לאייקון חדש במסך הבית
@@ -87,10 +87,8 @@ function squish(root) {
 const colN = () => SQ.filter(s => S.col[s.id]).length;
 $('#bCol').onclick = () => { sfx.tap(); modal(`<h2>האוסף שלי</h2><p>יש לך ${allN()} מתוך ${TOT} סקווישי</p><div id="cg"></div><br><div class="row"><button class="b" data-x>לסגור</button></div>`, m => colUI(m.querySelector('#cg'))); };
 $('#bSet').onclick = function set() {
-  sfx.tap(); modal(`<h2>קול והגדרות</h2><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div>${heb ? `${hebs().length > 1 ? `<p style="margin-top:18px">איזה קול נעים יותר?</p><div class="row">${hebs().map(v => `<button class="b ${v === heb ? 'y' : 'w'}" data-vn="${esc(v.name)}">${esc(v.name.replace(/^(Microsoft|Google) /, '').slice(0, 22))}</button>`).join('')}</div>` : ''}<p style="margin-top:18px">איך הכי נכון לומר סקווישי? לוחצים, שומעים ובוחרים:</p><div class="row">${SAY.map((_, i) => `<button class="b ${(S.say ?? 0) === i ? 'y' : 'w'}" data-say="${i}">קול ${i + 1}</button>`).join('')}</div>` : ''}<br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v5">קוד שמירה</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
+  sfx.tap(); modal(`<h2>קול והגדרות</h2><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div><br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v5">קוד שמירה</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
     m.querySelector('#v1').onclick = () => { S.snd = !S.snd; save(); set(); }; const b = m.querySelector('#v2'); if (b) b.onclick = () => { S.voice = !S.voice; hush(); save(); set(); };
-    const one = (k, f) => m.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { f(b.dataset[k]); save(); m.querySelectorAll(`[data-${k}]`).forEach(q => q.className = 'b ' + (q === b ? 'y' : 'w')); speak('חיים צריך עזרה! זוכרים את הסדר, ואז מסדרים לבד.', 1); }); one('vn', v => { S.vn = v; loadV(); });
-    m.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { S.say = +b.dataset.say; save(); m.querySelectorAll('[data-say]').forEach(q => q.className = 'b ' + (q === b ? 'y' : 'w')); speak('סקווישי! אני אוהבת סקווישי.', 1); });
     m.querySelector('#v5').onclick = saveCode;
     m.querySelector('#v3').onclick = () => modal(`<h2>להתחיל מהתחלה?</h2><p>הכסף, הלבבות והאוסף יימחקו.</p><div class="row"><button class="b" data-x>לא, להמשיך לשחק</button><button class="b w" id="v4">כן, למחוק הכול</button></div>`, m => m.querySelector('#v4').onclick = () => {
       Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, sl: [], nails: null, phone: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); delete S.look.nail; try { localStorage.removeItem(KEY + 'Ph'); shots = []; } catch (e) {} resetCity(); maker(1);
@@ -134,4 +132,4 @@ function maker(mode, done) {
   thumbs(); m.querySelector('.opts').scrollTop = 0;
 }
 // אנשים אקראיים
-const randLook = kid => { const b = Math.random() < .5; return { skin: pick(SKIN)[0], h: b ? pick(['short', 'short', 'curly']) : pick(['long', 'pony', 'bob', 'bun', 'curly', 'pig']), hair: pick(HCOL.slice(0, 5))[0], eye: pick(ECOL)[0], out: b ? pick(['pants', 'star']) : pick(['dress', 'skirt', 'pants', 'over']), c1: pick(COL)[0], c2: pick(COL.slice(0, 7))[0], shoe: pick(COL)[0], acc: pick(['none', 'none', 'none', 'glass', b ? 'cap' : 'bow']), lash: !b, kid, mus: b && !kid && Math.random() < .3 ? '#5a3425' : 0 }; };
+const randLook = (kid, girl) => { const b = !girl && Math.random() < .5; return { skin: pick(SKIN)[0], h: b ? pick(['short', 'short', 'curly']) : pick(['long', 'pony', 'bob', 'bun', 'curly', 'pig']), hair: pick(HCOL.slice(0, 5))[0], eye: pick(ECOL)[0], out: b ? pick(['pants', 'star']) : pick(['dress', 'skirt', 'pants', 'over']), c1: pick(COL)[0], c2: pick(COL.slice(0, 7))[0], shoe: pick(COL)[0], acc: pick(['none', 'none', 'none', 'glass', b ? 'cap' : 'bow']), lash: !b, kid, mus: b && !kid && Math.random() < .3 ? '#5a3425' : 0 }; };
