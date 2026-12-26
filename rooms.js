@@ -68,15 +68,7 @@ function sellJob() {
     pan().querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (b.dataset.o !== s.id) { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); tale(`לא, זה סקווישי ${sq(b.dataset.o).n}. ` + (hard ? `אני רוצה ${s.r}.` : `אני רוצה סקווישי ${s.n}.`)); return; } sfx.good(); money(s); });
   });
 }
-function money(s) {
-  const bill = s.p <= 10 ? (s.p > 5 || Math.random() < .5 ? 10 : 5) : 20, ch = bill - s.p;
-  if (ch <= 0) return pack(s);
-  const a = new Set([ch]); while (a.size < 3) a.add(clamp(ch + pick([-3, -2, -1, 1, 2, 3]), 0, 20));
-  tale(`הנה ${bill} שקלים. כמה עודף מגיע לי?`);
-  put(`<p class="big">הסקווישי עולה ${s.p} ₪. קיבלת ${bill} ₪.</p><div class="row" style="max-width:420px;margin:0 auto 16px">${Array.from({ length: bill }, (_, i) => `<span style="opacity:${i < s.p ? .28 : 1}">${ic('coin', 32)}</span>`).join('')}</div><p class="big">כמה מטבעות נשארו?</p><div class="row">${shuf([...a]).map(n => `<button class="b y num" data-n="${n}">${n}</button>`).join('')}</div>`);
-  pan().querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (+b.dataset.n !== ch) { sfx.bad(); b.disabled = true; tale('כמעט! אפשר לספור את המטבעות הבהירים.'); return; } pack(s); });
-}
-function pack(s) { sfx.good(); tale(pick(THX)); put(`<p class="big">כל הכבוד! אפשר למעוך עד שהלקוח הבא מגיע</p>${sqBig(s.id, 150)}`); pay(4); leave(s.id, sellJob); }
+function pack(s, wrong) { sfx.good(); tale(pick(THX)); put(`<p class="big">כל הכבוד! אפשר למעוך עד שהלקוח הבא מגיע</p>${sqBig(s.id, 150)}`); pay(wrong ? 4 : 5 + (mLv() / 2 | 0)); leave(s.id, sellJob); }
 function sqShop() {
   tale('בחרי סקווישי לאוסף שלך!');
   const draw = () => { put(`<div class="g">${SQ.map(s => `<button class="it" data-b="${s.id}">${S.col[s.id] ? `<span class="n">${S.col[s.id]}</span>` : ''}${ic(s.id, 74)}${s.n}<small>${ic('coin', 20)}${s.p}</small></button>`).join('')}</div>`);

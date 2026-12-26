@@ -17,7 +17,7 @@ const B = [
   { id: 'n4', k: 'house', x: 4000, y: 560, w: 300, h: 220, col: '#ffc3a8', roof: '#7a8fd0', n: 'בית משפחת מזרחי' },
   { id: 'pizza', k: 'shop', x: 170, y: 1560, w: 460, h: 260, col: '#fff0d0', aw: '#d8433a', n: 'פיצריה', room: 'pizza', ic: 'pizza', top: 'pizza', win: ['pizza', 'tomato', 'pizza', 'pizza', 'corn', 'pizza'] },
   { id: 'grocery', k: 'shop', x: 790, y: 1560, w: 345, h: 250, col: '#ffe2ae', aw: '#4fa06a', n: 'מכולת', room: 'grocery', ic: 'lolly', top: 'lolly', win: ['cola', 'chocb', 'gummy', 'lemo', 'candy', 'grape'] },
-  { id: 'n6', k: 'house', x: 1400, y: 1560, w: 310, h: 210, col: '#ffb8c8', roof: '#8a6fc0', n: 'בית משפחת ביטון' },
+  { id: 'library', k: 'shop', x: 1385, y: 1560, w: 340, h: 250, col: '#d9c6f0', aw: '#8a6fc0', n: 'ספרייה', room: 'library', ic: 'bookI', top: 'bookI', win: ['bookI', 'star', 'bookI', 'bookI', 'heart', 'bookI'] },
   { id: 'n7', k: 'tower', x: 1780, y: 1560, w: 310, h: 390, col: '#ffd0a0', roof: '#d9804a', n: 'בית דירות' },
   { id: 'sushi', k: 'stand', x: 2270, y: 1560, w: 320, h: 190, col: '#c98a55', aw: '#3f6fb5', n: 'דוכן סושי', room: 'sushi', ic: 'salmon', top: 'salmon' },
   { id: 'n8', k: 'house', x: 2880, y: 1560, w: 300, h: 220, col: '#fff0b0', roof: '#4fa08f', n: 'בית משפחת אברהם' },
@@ -198,7 +198,7 @@ function addDani() { NPC.push({ q: DANI, n: DANI.n, look: { ...DANI.look }, x: D
 function dani(n) { // מי ששמרה את הארנק יכולה תמיד להתחרט ולהחזיר
   dialog(n.look, n.n, DANI.ask, [['כן, הנה הארנק שלך', () => { if (S.money < 20) return dialog(n.look, n.n, 'אבל חסר בו כסף... תחזרי אליי כשיהיו לך 20 שקלים?', [['בסדר, אני אחזור']]); S.wal = 0; pay(-20); endQ(n, n, { id: 'dani', ty: 'dani', thx: 'תודה שסיפרת לי את האמת! זה היה אמיץ. הנה, זה בשבילך.', pay: 10 }); }], ['לא ראיתי', () => dialog(n.look, n.n, 'טוב... אני אמשיך לחפש.', [['להתראות']])]]);
 }
-const HI = ['שלום {שם}! איזה יום יפה!', 'היי! ראית את הסקווישי החדשים בחנות?', 'בוקר טוב! איזה כיף לפגוש אותך.', 'שלום שלום! את תמיד כל כך נחמדה.', 'היי! אני בדרך לבית הקפה.', 'שלום! תזכרי לחצות רק במעבר חציה.', 'היי {שם}! הבגדים שלך ממש יפים.', 'שלום! במשחקיה אפשר לזכות בסקווישי!', 'היי! היית כבר בקולנוע?', 'שלום! הגלידה פה ממש טעימה.', 'היי! במכולת אפשר לעזור לסדר מדפים.', 'היי {שם}! בלונה פארק יש רכבת הרים!'];
+const HI = ['שלום {שם}! איזה יום יפה!', 'היי! ראית את הסקווישי החדשים בחנות?', 'בוקר טוב! איזה כיף לפגוש אותך.', 'שלום שלום! את תמיד כל כך נחמדה.', 'היי! אני בדרך לבית הקפה.', 'שלום! תזכרי לחצות רק במעבר חציה.', 'היי {שם}! הבגדים שלך ממש יפים.', 'שלום! במשחקיה אפשר לזכות בסקווישי!', 'היי! היית כבר בקולנוע?', 'שלום! הגלידה פה ממש טעימה.', 'היי! בספרייה יש סיפורים יפים.', 'היי! במכולת אפשר לעזור לסדר מדפים.', 'היי {שם}! בלונה פארק יש רכבת הרים!'];
 function hello(n) { sfx.pop(); n.wave = 2; PL.wave = 2; const s = pick(HI).replace('{שם}', S.name); n.say = s; n.sayT = 4; speak(s); if (!n.met) { n.met = 1; if (Math.random() < .35) { love(); toast('אמרת שלום יפה וקיבלת לב!'); } } }
 function knock(b) {
   sfx.tap(); tone(180, .08, 'square', .08); tone(180, .08, 'square', .08, .18); const look = b.nb || (b.nb = randLook(Math.random() < .4));
@@ -337,5 +337,8 @@ let lastT = performance.now();
 function frame(n) { requestAnimationFrame(frame); const dt = Math.min(.05, (n - lastT) / 1000); lastT = n; const rmOn = !$('#room').hidden || !$('#make').hidden; if (rmOn) return; if (S.made && $('#dlg').hidden && $('#modal').hidden) { update(dt); acts(); } else { T += dt; hold = null; if (!$('#dlg').hidden) PL.moving = 0; } draw(); }
 
 hyd(); hud(); resetCity(); if (S.made) $('#hud').hidden = false; else maker(1);
-if (S.made && !S.tips.v3) { const old = S.tips.v2; S.tips.v2 = S.tips.v3 = 1; save(); modal(`<h2>${old ? 'נפתחה מכולת!' : 'העיר גדלה!'}</h2><p>${old ? 'יש בה ממתקים, שתייה קרה ואוכל לבית, ואפשר לעזור לסדר מדפים. ובבית שלך יש עכשיו מטבח! לוחצים על המפה כדי להגיע:' : 'נפתחו מקומות חדשים. לוחצים על המפה כדי להגיע:'}</p><div class="places">${(old ? ['grocery'] : ['grocery', 'cinema', 'lego', 'luna', 'ice', 'pets']).map(i => B.find(b => b.id === i)).map(b => `<div class="it">${ic(b.ic, 72)}${b.n}</div>`).join('')}</div><div class="row"><button class="b" data-x>יאללה!</button></div>`); }
+if (S.made && !S.tips.v4) {
+  const old = S.tips.v2, nw = old ? (S.tips.v3 ? ['library'] : ['grocery', 'library']) : ['library', 'grocery', 'cinema', 'lego', 'luna', 'ice', 'pets']; S.tips.v2 = S.tips.v3 = S.tips.v4 = 1; save();
+  modal(`<h2>${nw.length === 1 ? 'נפתחה ספרייה!' : 'העיר גדלה!'}</h2><p>${nw.length === 1 ? 'יש בה סיפורים עם שאלות וחידות חשבון. לוחצים על המפה כדי להגיע:' : 'נפתחו מקומות חדשים. לוחצים על המפה כדי להגיע:'}</p><div class="places">${nw.map(i => B.find(b => b.id === i)).map(b => `<div class="it">${ic(b.ic, 72)}${b.n}</div>`).join('')}</div><div class="row"><button class="b" data-x>יאללה!</button></div>`);
+}
 requestAnimationFrame(frame);
