@@ -102,3 +102,8 @@ canvas{display:block}
 .pno .on{transform:translateY(5px);background:var(--k)}
 .bld{display:grid;grid-template-columns:auto minmax(0,350px);gap:20px;justify-content:center}.bld .big{margin:0 0 6px}
 @media(max-width:640px){.tabs{gap:7px}.tabs button{padding:7px 12px;font-size:16px;min-height:46px}.bld{gap:12px}.bld .big{font-size:16px}}
+.box3{height:min(38vh,300px);display:grid;place-items:center;border-radius:24px;margin:0 auto 12px;max-width:560px;overflow:hidden}
+.box3.big3{height:min(46vh,480px);max-width:700px}
+.box3.ok{display:block;background:radial-gradient(circle at 50% 38%,#fff,#ffe9d6 55%,#f6c9ae)}
+.tools{gap:8px}.tools .b{min-height:48px;padding:8px 14px;font-size:18px}
+.big3+.tools{margin-bottom:16px}

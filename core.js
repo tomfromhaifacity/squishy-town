@@ -28,7 +28,9 @@ setInterval(() => { if (!S.snd || !AC || AC.state !== 'running' || document.hidd
 // הקראה בעברית (אם יש קול עברי במכשיר)
 let heb = null; const loadV = () => { try { heb = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || heb; } catch (e) {} }; loadV();
 try { speechSynthesis.addEventListener('voiceschanged', loadV); } catch (e) {}
-function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sayH(s)); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+// "סקווישי" כמו squishy באנגלית: סְקְ־וִּי־שִׁי עם צליל W. קולות שונים קוראים אחרת, ולכן אפשר לבחור בהגדרות
+const SAY = ['סְקוּאִישִׁי', 'squishy', 'סקואישי', 'סקוּוִישִי'];
+function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const t = sayH(s).replace(/([א-ת]?)סקווישי/g, (_, p) => p + (p && S.say === 1 ? '־' : '') + SAY[S.say ?? 0]), u = new SpeechSynthesisUtterance(t); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // פרסים
@@ -41,7 +43,7 @@ function love(n = 1) { S.hearts += n; hud(); save(); fly(`<span dir="ltr">+${n}<
 function gift() { // מתנה על כל 5 לבבות
   const g = Math.floor(S.hearts / 5); if (g <= S.gift) return; S.gift = g;
   const s = pick(SQ.filter(s => !S.col[s.id]).concat(SQ.every(s => S.col[s.id]) ? SQ : [])); addSq(s.id); confetti(); sfx.win();
-  modal(`<h2>מתנה מהעיר!</h2><p>עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!</p>${sqBig(s.id, 200)}<div class="row"><button class="b" data-x>איזה כיף!</button></div>`); speak(`עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!`);
+  modal(`<h2>מתנה מהעיר!</h2><p>עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!</p>${sq3(s.id)}<br><div class="row"><button class="b" data-x>איזה כיף!</button></div>`); speak(`עזרת להרבה אנשים, אז קיבלת סקווישי ${s.n}!`);
 }
 function addSq(id) { S.col[id] = (S.col[id] || 0) + 1; save(); }
 let tT; function toast(s, talk) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); if (talk) speak(s); }
@@ -55,13 +57,14 @@ function dialog(look, name, text, opts = [['בסדר']]) {
   d.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { sfx.tap(); hush(); d.hidden = true; opts[b.dataset.i][1]?.(); });
 }
 function modal(html, on) {
-  const m = $('#modal'); m.hidden = false; m.innerHTML = `<div class="card" role="dialog">${html}</div>`; hyd(m); squish(m);
+  const m = $('#modal'); m.hidden = false; m.innerHTML = `<div class="card" role="dialog">${html}</div>`; hyd(m); squish(m); m.querySelectorAll('.box3').forEach(b => SQ3.upgrade(b, b.dataset.id).then(s => { if (s) m.querySelectorAll('.tools').forEach(t => t.hidden = false); })); m.querySelectorAll('[data-t3]').forEach(b => b.onclick = () => SQ3.cur?.act(b.dataset.t3));
   m.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { sfx.tap(); m.hidden = true; m.innerHTML = ''; }); on?.(m);
 }
 const busy = () => !$('#room').hidden || !$('#make').hidden || !$('#dlg').hidden || !$('#modal').hidden;
 
 // סקווישי שאפשר למעוך
 const sqBig = (id, s = 220) => ic(id, s, 'sq');
+const sq3 = (id, big) => `<div class="box3 ${big ? 'big3' : ''}" data-id="${id}">${ic(id, 190, 'sq')}</div><div class="row tools" hidden>${[['press', 'למעוך'], ['pull', 'למתוח'], ['twist', 'לסחוט']].map(t => `<button class="b y" data-t3="${t[0]}">${t[1]}</button>`).join('')}</div>`;
 function squish(root) {
   root.querySelectorAll('.sq').forEach(e => {
     if (e.dataset.q) return; e.dataset.q = 1; let sx, sy;
@@ -72,11 +75,12 @@ function squish(root) {
 }
 const colGrid = () => `<div class="g">${SQ.map(s => { const n = S.col[s.id]; return `<button class="it ${n ? '' : 'no'}" ${n ? `data-sq="${s.id}"` : 'disabled'}>${n > 1 ? `<span class="n">${n}</span>` : ''}${ic(s.id, 72)}${n ? s.n : '?'}</button>`; }).join('')}</div>`;
 const colN = () => SQ.filter(s => S.col[s.id]).length;
-function colBind(root) { root.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => { const s = sq(b.dataset.sq); speak(s.n); modal(`<h2>${s.n}</h2><p>לוחצים ומועכים!</p>${sqBig(s.id, Math.min(300, innerWidth - 90))}<div class="row"><button class="b" data-x>סיימתי</button></div>`); }); }
+function colBind(root) { root.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => { const s = sq(b.dataset.sq); speak(s.n); modal(`<h2>${s.n}</h2><p>לוחצים, מושכים ומועכים. גוררים את הרקע כדי לסובב.</p>${sq3(s.id, 1)}<div class="row"><button class="b" data-x>סיימתי</button></div>`); }); }
 $('#bCol').onclick = () => { sfx.tap(); modal(`<h2>האוסף שלי</h2><p>יש לך ${colN()} מתוך ${SQ.length} סקווישי</p>${colGrid()}<br><div class="row"><button class="b" data-x>לסגור</button></div>`, colBind); };
 $('#bSet').onclick = function set() {
-  sfx.tap(); modal(`<h2>קול והגדרות</h2><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div><br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
+  sfx.tap(); modal(`<h2>קול והגדרות</h2><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div>${heb ? `<p style="margin-top:18px">איך הכי נכון לומר סקווישי? לוחצים, שומעים ובוחרים:</p><div class="row">${SAY.map((_, i) => `<button class="b ${(S.say ?? 0) === i ? 'y' : 'w'}" data-say="${i}">קול ${i + 1}</button>`).join('')}</div>` : ''}<br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
     m.querySelector('#v1').onclick = () => { S.snd = !S.snd; save(); set(); }; const b = m.querySelector('#v2'); if (b) b.onclick = () => { S.voice = !S.voice; hush(); save(); set(); };
+    m.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { S.say = +b.dataset.say; save(); m.querySelectorAll('[data-say]').forEach(q => q.className = 'b ' + (q === b ? 'y' : 'w')); speak('סקווישי! אני אוהבת סקווישי.', 1); });
     m.querySelector('#v3').onclick = () => modal(`<h2>להתחיל מהתחלה?</h2><p>הכסף, הלבבות והאוסף יימחקו.</p><div class="row"><button class="b" data-x>לא, להמשיך לשחק</button><button class="b w" id="v4">כן, למחוק הכול</button></div>`, m => m.querySelector('#v4').onclick = () => {
       Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); resetCity(); maker(1);
     });
