@@ -45,7 +45,7 @@ Object.assign(RM, {
 RM.home.tabs.splice(1, 0, ['הלגו שלי', homeLego]);
 const waitC = () => put('<p class="big">הנה בא לקוח...</p>');
 const shake = b => { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); };
-const cant = p => { if (S.money >= p) return false; sfx.bad(); toast(`חסרים לך ${p - S.money} ₪. אפשר להרוויח בעזרה לאנשים!`, 1); return true; };
+const cant = p => { if (S.money >= p) return false; sfx.bad(); toast(`${miss(p - S.money)}. אפשר להרוויח בעזרה לאנשים!`, 1); return true; };
 
 // ===== קולנוע =====
 // שחקן: [ציור, מ-x, מ-y, ל-x, ל-y, גודל, קפיצות, סיבוב]. המסך הוא ‎400x240
@@ -66,7 +66,7 @@ const MOV = [
     ['night', 'בלילה אחד נפל כוכב מהשמיים.', [['star', 330, -30, 220, 185, .7, 0, 6]]],
     ['night', 'החתול מצא אותו. הכוכב היה עצוב.', [['star', 220, 185, 220, 185, .7, 0], ['cat', -40, 180, 125, 180, .85, 12]]],
     ['night', 'אל תדאג, אמר החתול. אני אחזיר אותך הביתה.', [['star', 220, 185, 200, 185, .7, 3], ['cat', 125, 180, 130, 180, .85, 3]]],
-    ['space', 'החתול קרא לחד הקרן, והם עפו לחלל!', [['unicorn', -60, 200, 260, 110, 1.1, 10], ['cat', -70, 140, 250, 50, .65, 10], ['star', -20, 150, 310, 60, .5, 10]]],
+    ['space', 'החתול קרא לחד־קרן, והם עפו לחלל!', [['unicorn', -60, 200, 260, 110, 1.1, 10], ['cat', -70, 140, 250, 50, .65, 10], ['star', -20, 150, 310, 60, .5, 10]]],
     ['space', 'הכוכב חזר לחברים שלו. תודה, חתול!', [['star', 200, 80, 200, 70, .9, 8], ['star', 110, 60, 115, 60, .5, 10], ['star', 290, 65, 285, 65, .5, 10], ['cat', 200, 190, 200, 185, .8, 5], ['heart', 200, 260, 270, 150, .4, 4]]]] },
   { n: 'הדינוזאור האופה', a: 'dino', s: [
     ['day', 'לדינוזאור היה יום הולדת, אבל לא הייתה עוגה.', [['dino', 200, 180, 204, 180, 1, 4]]],
@@ -103,7 +103,7 @@ function seats() {
     tale(`שלום! בכרטיס שלי כתוב: שורה ${r}, כיסא ${s}. איפה זה?`);
     let h = '<span></span>' + [1, 2, 3, 4, 5, 6].map(i => `<b>${i}</b>`).join(''); for (let a = 1; a < 5; a++) { h += `<b>שורה ${a}</b>`; for (let b = 1; b < 7; b++) h += full.has(a + '-' + b) ? `<span class="seat f">${pic(randLook(1), 40, 1)}</span>` : `<button class="seat" data-z="${a}-${b}" aria-label="שורה ${a} כיסא ${b}"></button>`; }
     put(`<p class="big">שורה ${r}, כיסא ${s}</p><div class="hall">${h}</div>`);
-    pan().querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const [a, q] = b.dataset.z.split('-'); if (+a !== r || +q !== s) { shake(b); return tale(+a !== r ? `זאת שורה ${a}. אני צריך את שורה ${r}.` : `זה כיסא ${q}. אני צריך את כיסא ${s}.`); } sfx.good(); b.classList.add('ok'); tale(pick(['מצוין, תודה! הסרט מתחיל!', 'זה בדיוק הכיסא שלי, תודה!'])); pay(4); leave('popc', seats); });
+    pan().querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const [a, q] = b.dataset.z.split('-'); if (+a !== r || +q !== s) { shake(b); return tale(+a !== r ? `זאת שורה ${a}. בכרטיס כתוב: שורה ${r}.` : `זה כיסא ${q}. בכרטיס כתוב: כיסא ${s}.`); } sfx.good(); b.classList.add('ok'); tale(pick(['מצוין, תודה! הסרט מתחיל!', 'זה בדיוק הכיסא שלי, תודה!'])); pay(4); leave('popc', seats); });
   });
 }
 
@@ -140,7 +140,7 @@ function legoFree() {
 }
 function legoShop() {
   tale('כל קופסה בונים לבד, ואז היא עוברת לבית שלך!'); put(`<div class="g" style="grid-template-columns:repeat(auto-fill,minmax(112px,1fr))">${MODEL.map(m => `<button class="it" data-g="${m.id}">${S.sets.includes(m.id) ? '<span class="n">שלי</span>' : ''}${mPic(m.id, 88)}${m.n}<small>${ic('coin', 20)}${m.p}</small></button>`).join('')}</div>`); mHyd(pan());
-  pan().querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const m = MODEL.find(m => m.id === b.dataset.g); if (S.sets.includes(m.id)) { sfx.pop(); return toast('כבר יש לך את זה בבית'); } if (cant(m.p)) return; pay(-m.p); S.sets.push(m.id); save(); sfx.good(); tale(`קנית ${m.n}! עכשיו בונים.`); build(m, () => { tale(`ה${m.n} שלך מוכן! הוא מחכה לך בבית.`); later(legoShop, 2600); }); });
+  pan().querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const m = MODEL.find(m => m.id === b.dataset.g); if (S.sets.includes(m.id)) { sfx.pop(); return toast('כבר יש לך את זה בבית'); } if (cant(m.p)) return; pay(-m.p); S.sets.push(m.id); save(); sfx.good(); tale(`קנית ${m.n}! עכשיו בונים.`); build(m, () => { tale(`סיימת לבנות ${m.n}! זה מחכה לך בבית.`); later(legoShop, 2600); }); });
 }
 function homeLego() { tale(S.sets.length ? 'כל מה שבנית מלגו!' : 'עוד אין לך לגו. בחנות הלגו אפשר לקנות ולבנות.'); put(`<p class="big">בנית ${S.sets.length} מתוך ${MODEL.length}</p><div class="g">${MODEL.map(m => S.sets.includes(m.id) ? `<div class="it">${mPic(m.id, 80)}${m.n}</div>` : `<div class="it no">${ic('brick', 72)}?</div>`).join('')}</div>`); mHyd(pan()); }
 
@@ -186,7 +186,7 @@ function wheel() {
     const by = h * .82 + up * h * .28; el(c, w * .2, by - 20, w * .4, 70, '#7cc7a8'); el(c, w * .8, by - 10, w * .5, 80, '#8ed08a'); for (let i = 0; i < 16; i++) { const hh = 44 + (i * 37 % 60), x = i * w / 15 - 20; rr(c, x, by - hh, w / 17, hh + 200, 4, COL[(i * 3) % 7][0]); for (let j = 0; j < 3; j++) rr(c, x + w / 60, by - hh + 10 + j * 16, w / 60, 9, 2, nite > .5 ? '#ffe98a' : '#d3f2fa'); }
     if (run && up > .35) for (const s of ST) if (!s.g) A2(c, 'star', s.x * w, s.y * h + Math.sin(rm.t * 2 + s.x * 9) * 6, .4);
     const cx0 = w / 2, cy = h * .98, sw = Math.sin(rm.t * 1.3) * .06; ln(c, '#4f6f8f', 8, cx0 - 90, 0, cx0 + 90, 0); c.save(); c.translate(cx0, 0); c.rotate(sw); grp(c, () => ln(c, '#4f6f8f', 7, 0, 0, 0, h * .3)); grp(c, () => pt(c, `M-100 ${h * .42}Q0 ${h * .18} 100 ${h * .42}z`, '#ff5f6d')); grp(c, () => { ln(c, '#ffffff', 6, -84, h * .42, -84, cy - 80); ln(c, '#ffffff', 6, 84, h * .42, 84, cy - 80); }); const s = (h * .5) / 150; rider(c, S.pet ? -26 : 0, cy + 8, s, run && Math.sin(rm.t) > .2); if (S.pet) A2(c, S.pet, 48, cy - 84, .8); grp(c, () => { rr(c, -100, cy - 66, 200, 90, 18, '#ffcb3c'); rr(c, -100, cy - 66, 200, 16, 8, '#ff8b4a'); }); c.restore();
-    if (a >= 1) { run = 0; a = 0; tale(n ? `איזה נוף! אספת ${n} כוכבים.` : 'איזה נוף יפה! ירדנו.'); if (n) pay(n); rm.happy = 2; again(wheel, 'עוד סיבוב'); return false; }
+    if (a >= 1) { run = 0; a = 0; tale(n ? `איזה נוף! אספת ${cnt(n, 'כוכב', 'כוכבים')}.` : 'איזה נוף יפה! ירדנו.'); if (n) pay(n); rm.happy = 2; again(wheel, 'עוד סיבוב'); return false; }
   }, (x, y, k, w, h) => { if (k !== 'pointerdown' || !run || Math.sin(a * Math.PI) < .35) return; const s = ST.find(s => !s.g && Math.hypot((s.x - x) * w, (s.y - y) * h) < 46); if (s) { s.g = 1; n++; sfx.pop(); } });
 }
 function coaster() {
@@ -198,7 +198,7 @@ function coaster() {
     const Yy = x => 215 + f(x); for (let i = Math.floor(X / 60); i < (X + wide) / 60 + 1; i++) ln(c, '#ffffff', 5, i * 60 - X, Yy(i * 60), i * 60 - X, 340); for (const [d, col, q] of [[0, '#5b3420', 13], [0, '#e8483f', 8]]) { c.beginPath(); for (let x = 0; x <= wide + 10; x += 10) c[x ? 'lineTo' : 'moveTo'](x, Yy(x + X) + d); c.strokeStyle = col; c.lineWidth = q; c.stroke(); }
     for (const s of ST) if (!s.g && s.x - X < wide + 40 && s.x - X > -40) { const y = Yy(s.x) - 122; A2(c, 'star', s.x - X, y, .44); if (Math.abs(s.x - X - px) < 26 && up && run) { s.g = 1; n++; sfx.pop(); } }
     const car = (x, col, who) => { const r = Math.atan2(Yy(x + X + 10) - Yy(x + X - 10), 20); c.save(); c.translate(x, Yy(x + X) - 8); c.rotate(r); if (who) { rider(c, 0, 6, .62, up); if (up) grp(c, () => { ln(c, S.look.skin, 7, -12, -38, -20, -92); ln(c, S.look.skin, 7, 12, -38, 20, -92); }); } else if (S.pet) A2(c, S.pet, 0, -42, .5); else A2(c, 'bear', 0, -42, .5); grp(c, () => { pt(c, 'M-34-34H28Q38-20 36-2H-34z', col); el(c, -20, 0, 7, 7, '#4b4058'); el(c, 20, 0, 7, 7, '#4b4058'); }); c.restore(); }; car(px - 80, '#4fb0e0'); car(px, '#ffcb3c', 1);
-    txt(c, `כוכבים: ${n}`, wide - 66, 24, 22, INK); c.restore(); if (T <= 0) { const m = Math.min(8, n); tale(`יוהו! תפסת ${n} כוכבים!`); if (m) pay(m); rm.happy = 2; again(coaster, 'עוד סיבוב'); return false; }
+    txt(c, `כוכבים: ${n}`, wide - 66, 24, 22, INK); c.restore(); if (T <= 0) { const m = Math.min(8, n); tale(n ? `יוהו! תפסת ${cnt(n, 'כוכב', 'כוכבים')}!` : 'יוהו! איזו נסיעה!'); if (m) pay(m); rm.happy = 2; again(coaster, 'עוד סיבוב'); return false; }
   }, (x, y, k) => { if (k === 'pointerdown') { up = 1; if (run) tone(500, .3, 'sine', .08, 0, 900); } });
 }
 function balloons() {
@@ -208,6 +208,6 @@ function balloons() {
     c.fillStyle = '#bfeaf8'; c.fillRect(0, 0, w, h); el(c, w * .25, 50, 60, 16, '#ffffffcc'); el(c, w * .8, 90, 50, 14, '#ffffffcc'); for (let i = 0; i * 50 < w; i++) rr(c, i * 50, h - 20, 50, 20, 0, i % 2 ? '#e8483f' : '#fff8ea');
     if (run) { T -= dt; sp -= dt; if (sp < 0) { sp = R(.3, .55); bs.push({ x: R(.08, .92), y: h + 40, v: R(70, 130), k: Math.random() < .45 ? tg : pick(CB), s: R(0, 6) }); } }
     for (const b of bs) { b.y -= b.v * dt; b.px = b.x * w + Math.sin(rm.t * 2 + b.s) * 9; c.save(); c.translate(b.px, b.y); grp(c, () => { st(c, 'M0 26q-6 12 0 26', '#8a6a5a', 2); puff(c, E(0, 0, 26, 31) + 'M-6 36L0 28L6 36z', b.k[1]); }, 2.4); c.restore(); } bs = bs.filter(b => b.y > -60 && !b.g); for (const p of pp) { p.l -= dt * 3; for (let i = 0; i < 8; i++) el(c, p.x + Math.cos(i * .785) * (1 - p.l) * 50, p.y + Math.sin(i * .785) * (1 - p.l) * 50, 5, 5, p.c); } pp = pp.filter(p => p.l > 0);
-    txt(c, `פוצצת: ${n}`, w - 66, 24, 22, INK); txt(c, `${Math.ceil(Math.max(0, T))}`, 32, 24, 26, INK); if (T <= 0) { const m = Math.min(10, Math.ceil(n / 2)); tale(`פוצצת ${n} בלונים! קיבלת ${m} שקלים.`); if (m) pay(m); rm.happy = 2; again(balloons, 'עוד משחק'); return false; }
+    txt(c, `פוצצת: ${n}`, w - 66, 24, 22, INK); txt(c, `${Math.ceil(Math.max(0, T))}`, 32, 24, 26, INK); if (T <= 0) { const m = Math.min(10, Math.ceil(n / 2)); tale(n ? `פוצצת ${cnt(n, 'בלון', 'בלונים')}! קיבלת ${shk(m)}.` : 'הפעם לא הצלחת. ננסה שוב?'); if (m) pay(m); rm.happy = 2; again(balloons, 'עוד משחק'); return false; }
   }, (x, y, k, w, h) => { if (k !== 'pointerdown' || !run) return; const b = bs.filter(b => Math.hypot(b.px - x * w, b.y - y * h) < 42).pop(); if (!b) return; b.g = 1; pp.push({ x: b.px, y: b.y, l: 1, c: b.k[1] }); if (b.k === tg) { n++; sfx.pop(); } else { n = Math.max(0, n - 1); sfx.bad(); } });
 }

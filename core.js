@@ -28,7 +28,7 @@ setInterval(() => { if (!S.snd || !AC || AC.state !== 'running' || document.hidd
 // הקראה בעברית (אם יש קול עברי במכשיר)
 let heb = null; const loadV = () => { try { heb = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || heb; } catch (e) {} }; loadV();
 try { speechSynthesis.addEventListener('voiceschanged', loadV); } catch (e) {}
-function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.replace(/₪/g, 'שקלים')); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sayH(s)); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // פרסים
@@ -101,7 +101,7 @@ function maker(mode, done) {
   const mark = () => m.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', L[b.dataset.k] === b.dataset.v));
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k, v = b.dataset.v;
-    if (k === 'acc') { const a = ACC.find(a => a[0] === v); if (a[2] && !S.own.includes(v)) { if (S.money < a[2]) { sfx.bad(); toast(`חסרים לך ${a[2] - S.money} ₪. אפשר להרוויח בעזרה לאנשים!`, 1); return; } S.own.push(v); pay(-a[2]); sfx.win(); $('#mk').textContent = S.money; b.querySelector('b')?.remove(); b.querySelector('br')?.remove(); } }
+    if (k === 'acc') { const a = ACC.find(a => a[0] === v); if (a[2] && !S.own.includes(v)) { if (S.money < a[2]) { sfx.bad(); toast(`${miss(a[2] - S.money)}. אפשר להרוויח בעזרה לאנשים!`, 1); return; } S.own.push(v); pay(-a[2]); sfx.win(); $('#mk').textContent = S.money; b.querySelector('b')?.remove(); b.querySelector('br')?.remove(); } }
     sfx.pop(); L[k] = v; hop = 1; save(); thumbs();
   });
   if ($('#rnd')) $('#rnd').onclick = () => { sfx.pop(); L.skin = pick(SKIN)[0]; L.h = pick(HAIR)[0]; L.hair = pick(HCOL)[0]; L.eye = pick(ECOL)[0]; L.out = pick(OUT)[0]; L.c1 = pick(COL)[0]; L.c2 = pick(COL)[0]; L.shoe = pick(COL)[0]; L.acc = pick(ACC.filter(a => !a[2]))[0]; hop = 1; thumbs(); };

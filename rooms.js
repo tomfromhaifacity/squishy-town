@@ -63,9 +63,9 @@ const THX = ['תודה רבה!', 'וואו, איזה יופי!', 'תודה, את
 function sellJob() {
   put('<p class="big">הנה בא לקוח...</p>');
   enter(() => {
-    const opts = shuf(SQ).slice(0, 10), s = opts[0], hard = Math.random() < .35; tale(hard ? `אני רוצה סקווישי. זה ${s.r}. מה זה?` : pick([`שלום! אפשר לקנות סקווישי ${s.n}?`, `אני רוצה בבקשה סקווישי ${s.n}!`, `היי! יש לכם סקווישי ${s.n}?`]));
+    const opts = shuf(SQ).slice(0, 10), s = opts[0], hard = Math.random() < .35; tale(hard ? `אני רוצה סקווישי של ${s.r}. מה זה?` : pick([`שלום! אפשר לקנות סקווישי ${s.n}?`, `אני רוצה בבקשה סקווישי ${s.n}!`, `היי! יש לכם סקווישי ${s.n}?`]));
     put(`<div class="g">${shuf(opts).map(o => `<button class="it" data-o="${o.id}">${ic(o.id, 74)}${o.n}</button>`).join('')}</div>`);
-    pan().querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (b.dataset.o !== s.id) { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); tale(`לא, זה ${sq(b.dataset.o).n}. ` + (hard ? `אני רוצה ${s.r}.` : `אני רוצה ${s.n}.`)); return; } sfx.good(); money(s); });
+    pan().querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (b.dataset.o !== s.id) { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); tale(`לא, זה סקווישי ${sq(b.dataset.o).n}. ` + (hard ? `אני רוצה ${s.r}.` : `אני רוצה סקווישי ${s.n}.`)); return; } sfx.good(); money(s); });
   });
 }
 function money(s) {
@@ -82,8 +82,8 @@ function sqShop() {
   const draw = () => { put(`<div class="g">${SQ.map(s => `<button class="it" data-b="${s.id}">${S.col[s.id] ? `<span class="n">${S.col[s.id]}</span>` : ''}${ic(s.id, 74)}${s.n}<small>${ic('coin', 20)}${s.p}</small></button>`).join('')}</div>`);
     pan().querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const s = sq(b.dataset.b); sfx.tap(); speak(`${s.n}. ${s.p} שקלים`);
       modal(`<h2>סקווישי ${s.n}</h2><p>אפשר למעוך ולבדוק אם הוא נעים</p>${sqBig(s.id, 200)}<div class="row"><button class="b" id="buy">לקנות ב־${s.p} ₪</button><button class="b w" data-x>לא עכשיו</button></div>`, m => m.querySelector('#buy').onclick = () => {
-        if (S.money < s.p) { sfx.bad(); toast(`חסרים לך ${s.p - S.money} ₪. אפשר לעזור למוכר ולהרוויח!`, 1); return; }
-        pay(-s.p); addSq(s.id); sfx.win(); confetti(); m.hidden = true; rm.happy = 1.5; draw(); if (colN() === SQ.length && !S.tips.all) { S.tips.all = 1; save(); modal(`<h2>האוסף מלא!</h2><p>אספת את כל ${SQ.length} הסקווישי בעיר. את אלופה!</p>${sqBig('unicorn')}<div class="row"><button class="b" data-x>יש!</button></div>`); } else tale(`איזה יופי! ${s.n} עכשיו באוסף שלך.`); }); }); };
+        if (S.money < s.p) { sfx.bad(); toast(`${miss(s.p - S.money)}. אפשר לעזור למוכר ולהרוויח!`, 1); return; }
+        pay(-s.p); addSq(s.id); sfx.win(); confetti(); m.hidden = true; rm.happy = 1.5; draw(); if (colN() === SQ.length && !S.tips.all) { S.tips.all = 1; save(); modal(`<h2>האוסף מלא!</h2><p>אספת את כל ${SQ.length} הסקווישי בעיר. את אלופה!</p>${sqBig('unicorn')}<div class="row"><button class="b" data-x>יש!</button></div>`); } else tale(`איזה יופי! סקווישי ${s.n} עכשיו באוסף שלך.`); }); }); };
   draw();
 }
 
@@ -92,25 +92,25 @@ const CAFE = [['juice', 'מיץ'], ['choco', 'שוקו'], ['crois', 'קרואס�
 function cafeJob() {
   put('<p class="big">הנה בא לקוח...</p>'); rm.lv = rm.lv || 0;
   enter(() => {
-    const need = shuf(CAFE).slice(0, clamp(2 + (rm.lv / 2 | 0), 2, 4)), got = [], say = 'אפשר בבקשה ' + need.map(n => n[1]).join(', ').replace(/, ([^,]*)$/, ' ו$1') + '?'; let k = 0;
+    const need = shuf(CAFE).slice(0, clamp(2 + (rm.lv / 2 | 0), 2, 4)), got = [], say = 'אפשר בבקשה ' + listH(need.map(n => n[1])) + '?'; let k = 0;
     const show = () => { tale(say); const me = ++k; later(() => { if (k === me && got.length < need.length) tale('זוכרת מה ביקשתי?', 1); }, 5500); }; show();
-    put(`<p class="big">זכרי את ההזמנה ושימי הכול על המגש</p><div class="g">${CAFE.map(f => `<button class="it" data-f="${f[0]}">${ic(f[0], 74)}${f[1]}</button>`).join('')}</div><br><div class="row"><button class="b w" id="again">תגיד שוב</button></div>`); $('#again').onclick = show;
+    put(`<p class="big">זכרי את ההזמנה ושימי הכול על המגש</p><div class="g">${CAFE.map(f => `<button class="it" data-f="${f[0]}">${ic(f[0], 74)}${f[1]}</button>`).join('')}</div><br><div class="row"><button class="b w" id="again">לשמוע שוב</button></div>`); $('#again').onclick = show;
     pan().querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if (got.includes(b.dataset.f)) return; if (!need.some(n => n[0] === b.dataset.f)) { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); toast('את זה לא ביקשו'); return; } sfx.pop(); b.classList.add('good'); got.push(b.dataset.f); if (got.length === need.length) { k++; rm.lv++; sfx.good(); tale(pick(THX)); pay(3 + need.length); put('<p class="big">כל הכבוד! זכרת הכול!</p>'); leave(need[0][0], cafeJob); } });
   });
 }
 // ===== פיצריה =====
-const TOP = [['olive', 'זיתים'], ['mush', 'פטריות'], ['tomato', 'עגבניות'], ['corn', 'תירס'], ['basil', 'בזיליקום']];
+const TOP = [['olive', 'זיתים', n => cnt(n, 'זית', 'זיתים')], ['mush', 'פטריות', n => cnt(n, 'פטרייה', 'פטריות', 'f')], ['tomato', 'עגבניות', n => cnt(n, 'עגבנייה', 'עגבניות', 'f')], ['corn', 'תירס', n => cnt(n, 'כף תירס', 'כפות תירס', 'f')], ['basil', 'בזיליקום', n => n === 1 ? 'עלה בזיליקום אחד' : cnt(n, '', 'עלי בזיליקום')]];
 function pizzaJob() {
   put('<p class="big">הנה בא לקוח...</p>');
   enter(() => {
-    const need = shuf(TOP).slice(0, pick([2, 2, 3])).map(t => [...t, pick([1, 2, 3, 4])]), on = []; tale('אני רוצה פיצה עם ' + need.map(n => n[2] === 1 ? { olive: 'זית אחד', mush: 'פטרייה אחת', tomato: 'עגבנייה אחת', corn: 'תירס אחד', basil: 'עלה בזיליקום אחד' }[n[0]] : `${n[2]} ${n[1]}`).join(', ').replace(/, ([^,]*)$/, ' ועם $1'));
+    const need = shuf(TOP).slice(0, pick([2, 2, 3])).map(t => [t[0], t[1], pick([1, 2, 3, 4]), t[2]]), on = []; tale('אני רוצה פיצה עם ' + listH(need.map(n => n[3](n[2]))));
     put(`<div class="row" style="margin-bottom:12px">${need.map(n => `<span class="pill">${ic(n[0], 34)}<b>${n[2]}</b></span>`).join('')}</div><canvas id="pz" style="width:250px;height:250px;margin:0 auto 12px"></canvas><div class="g" style="max-width:560px;margin:auto">${TOP.map(t => `<button class="it" data-p="${t[0]}">${ic(t[0], 56)}${t[1]}</button>`).join('')}</div><br><div class="row"><button class="b" id="oven">לתנור!</button><button class="b w" id="undo">להוריד אחד</button></div>`);
     const cv = $('#pz'), c = cv.getContext('2d'); cv.width = cv.height = 250 * DPR;
     const draw = (bake = 0) => { c.setTransform(DPR * 2.4, 0, 0, DPR * 2.4, 125 * DPR, 125 * DPR); c.clearRect(-60, -60, 120, 120); el(c, 1, 3, 49, 48, '#5b342022'); el(c, 0, 0, 49, 48, bake ? '#c9803a' : '#e8b06b'); el(c, 0, 0, 43, 42, '#e8583f'); el(c, 0, 0, 40, 39, bake ? '#ffc94a' : '#fff0b8'); for (let i = 0; i < 9; i++) el(c, Math.cos(i * 2.4) * (8 + i * 3), Math.sin(i * 2.4) * (8 + i * 3), 6, 4, bake ? '#ffb02e' : '#ffe58a'); on.forEach((k, i) => { const a = i * 2.4 + .5, r = 9 + Math.sqrt(i) * 8; c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r); c.scale(.17, .17); art[k](c); c.restore(); }); }; draw();
     pan().querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (on.length > 15) return; sfx.pop(); on.push(b.dataset.p); draw(); }); $('#undo').onclick = () => { sfx.tap(); on.pop(); draw(); };
     $('#oven').onclick = () => {
       const cnt = k => on.filter(x => x === k).length, bad = need.find(n => cnt(n[0]) !== n[2]), ex = on.find(k => !need.some(n => n[0] === k));
-      if (ex) { sfx.bad(); return tale(`לא ביקשתי ${TOP.find(t => t[0] === ex)[1]}. אפשר להוריד?`); } if (bad) { sfx.bad(); return tale(cnt(bad[0]) < bad[2] ? `חסר לי עוד ${bad[1]}` : `יש יותר מדי ${bad[1]}`); }
+      if (ex) { sfx.bad(); return tale(`לא ביקשתי ${TOP.find(t => t[0] === ex)[1]}. אפשר להוריד?`); } if (bad) { sfx.bad(); return tale(cnt(bad[0]) < bad[2] ? `צריך עוד ${bad[1]}` : `יש יותר מדי ${bad[1]}`); }
       pan().querySelectorAll('button').forEach(b => b.disabled = true); tale('הפיצה בתנור... איזה ריח!'); tone(200, 1.2, 'sine', .08, 0, 420); later(() => { draw(1); sfx.good(); tale(pick(THX)); pay(6); leave('pizza', pizzaJob); }, 1500);
     };
   });
@@ -120,7 +120,7 @@ const SUS = [['salmon', 'סלמון'], ['tuna', 'טונה'], ['egg', 'ביצה']
 function sushiJob() {
   put('<p class="big">הנה בא לקוח...</p>');
   enter(() => {
-    const need = shuf(SUS).slice(0, 2).map(s => ({ id: s[0], n: s[1], k: pick([1, 2, 3]) })); tale('אני רוצה סושי: ' + need.map(n => `${n.k} ${n.n}`).join(' ו־'));
+    const need = shuf(SUS).slice(0, 2).map(s => ({ id: s[0], n: s[1], roll: /cuke|avr|carrot/.test(s[0]), k: pick([1, 2, 3]) })); tale('אפשר בבקשה ' + listH(need.map(n => cnt(n.k, n.roll ? 'רול' : 'סושי', n.roll ? 'רולים' : 'סושי') + ` עם ${n.n}`)));
     put(`<p class="big">לוחצים על הסושי הנכון כשהוא עובר</p><div class="belt"></div><div class="row" id="nd"></div>`);
     const nd = () => { $('#nd').innerHTML = need.map(n => `<span class="pill">${ic(n.id, 44)}<b>${n.k ? 'עוד ' + n.k : 'יש!'}</b></span>`).join(''); hyd($('#nd')); }; nd();
     const belt = pan().querySelector('.belt'), W = Math.max(belt.clientWidth + 110, 660), N = Math.floor(W / 110), ps = []; let on = 1, last = performance.now();
@@ -134,9 +134,9 @@ function eatMenu(list) {
   tale('מה תרצי לאכול? אוכל נותן כוח לרוץ מהר!');
   put(`<div class="g">${list.map(f => `<button class="it" data-e="${f[0]}">${ic(f[0], 78)}${f[1]}<small>${ic('coin', 20)}${f[2]}</small></button>`).join('')}</div>`);
   pan().querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
-    const f = list.find(x => x[0] === b.dataset.e); if (S.money < f[2]) { sfx.bad(); toast(`חסרים לך ${f[2] - S.money} ₪`, 1); return; } pay(-f[2]); sfx.good(); tale('בתיאבון!');
+    const f = list.find(x => x[0] === b.dataset.e); if (S.money < f[2]) { sfx.bad(); toast(miss(f[2] - S.money), 1); return; } pay(-f[2]); sfx.good(); tale('בתיאבון!');
     put(`<p class="big">לוחצים כדי לאכול ${f[1]}</p>${ic(f[0], 230, 'eat')}`); const e = pan().querySelector('.eat'), c = e.getContext('2d'); let n = 0; e.style.margin = 'auto'; e.style.cursor = 'pointer';
-    e.onclick = () => { if (n > 4) return; sfx.bite(); c.globalCompositeOperation = 'destination-out'; const [x, y] = [[30, -30], [-30, -28], [30, 22], [-28, 26], [0, 0]][n]; for (const [a, d] of [[0, 0], [-14, 10], [14, -8], [6, 14]]) el(c, x + a, y + d, 21, 21, '#000'); if (++n === 5) { c.clearRect(-60, -60, 120, 120); PL.boost = 60; later(() => { tale('היה טעים! עכשיו יש לך המון כוח.'); toast('את רצה מהר יותר לדקה!'); eatMenu2(list); }, 400); } };
+    e.onclick = () => { if (n > 4) return; sfx.bite(); c.globalCompositeOperation = 'destination-out'; const [x, y] = [[30, -30], [-30, -28], [30, 22], [-28, 26], [0, 0]][n]; for (const [a, d] of [[0, 0], [-14, 10], [14, -8], [6, 14]]) el(c, x + a, y + d, 21, 21, '#000'); if (++n === 5) { c.clearRect(-60, -60, 120, 120); PL.boost = 60; later(() => { tale('היה טעים! עכשיו יש לך המון כוח.'); toast('דקה שלמה את רצה מהר יותר!'); eatMenu2(list); }, 400); } };
   });
 }
 const eatMenu2 = l => { eatMenu(l); hush(); tale('היה טעים! עכשיו יש לך המון כוח.'); };
@@ -164,7 +164,7 @@ function catcher() {
     if (run) { T -= dt; sp -= dt; if (sp < 0) { sp = R(.45, .8); it.push({ x: R(.08, .92), y: -30, v: R(120, 190), a: Math.random() < .2 ? 'trash' : pick(SQ).id }); } }
     for (const i of it) { i.y += i.v * dt; if (i.y > h - 66 && i.y < h - 20 && Math.abs(i.x - bx) * w < 58) { i.y = 9999; if (i.a === 'trash') { sc = Math.max(0, sc - 1); sfx.bad(); } else { sc++; sfx.pop(); } } A2(c, i.a, i.x * w, i.y, .52, Math.sin(i.y / 40) * .2); } it = it.filter(i => i.y < h + 40);
     const x = bx * w; pt2(c, x, h - 46); txt(c, `תפסת: ${sc}`, w - 66, 24, 22, INK); txt(c, `${Math.ceil(Math.max(0, T))}`, 32, 24, 26, INK);
-    if (T <= 0) { const m = Math.min(12, Math.ceil(sc / 2)); tale(`תפסת ${sc} סקווישי! קיבלת ${m} שקלים.`); if (m) pay(m); rm.happy = 2; $('#ct').innerHTML = '<button class="b" id="ag">עוד משחק</button>'; $('#ag').onclick = catcher; return false; }
+    if (T <= 0) { const m = Math.min(12, Math.ceil(sc / 2)); tale(sc ? `תפסת ${cnt(sc, 'סקווישי', 'סקווישי')}! קיבלת ${shk(m)}.` : 'הפעם לא תפסת. ננסה שוב?'); if (m) pay(m); rm.happy = 2; $('#ct').innerHTML = '<button class="b" id="ag">עוד משחק</button>'; $('#ag').onclick = catcher; return false; }
   }, x => bx = clamp(x, .07, .93));
 }
 const pt2 = (c, x, y) => { c.save(); c.translate(x, y); grp(c, () => { pt(c, 'M-52 0H52L40 42H-40z', '#d99a55'); st(c, 'M-46 14H46M-43 28H43M-20 2l4 38M20 2l-4 38', '#b5763a', 3); rr(c, -56, -7, 112, 13, 6, '#f0bd7f'); }); c.restore(); };
