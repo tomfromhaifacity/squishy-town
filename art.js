@@ -142,7 +142,7 @@ function drawPerson(c, p, o = {}) {
     else if (!ride) { fxx += sw * k * (Math.abs(dx) > .3 ? 11 : 2); fy -= Math.max(0, sw * k) * 7; }
     grp(c, () => { ln(c, sk, 12, k * 8, -34, fxx, fy - 4); if (pan) ln(c, leg, 14, k * 8, -34, k * 8 + (fxx - k * 8) * .45, -34 + (fy + 30) * .45); el(c, fxx + dx * 3, fy, 10, 6.5, p.shoe || '#ffffff'); el(c, fxx + dx * 3, fy + 4, 9.5, 2.5, '#5b342033'); });
   }
-  const arm = k => { let hx = k * 26 * wide, hy = -42 + Math.abs(sw) * -2; if (ride) { hx = f * (ride === 'bike' ? 30 : 32); hy = ride === 'bike' ? -44 : -52; } else if (o.wave && k > 0) { hx = 34; hy = -92 + Math.sin((o.idle || 0) * 12) * 6; } else if (o.hold) { hx = k * 9 + 12 * f; hy = -48; } else hx += sw * k * -6; grp(c, () => { ln(c, sk, 10, k * 17 * wide, -62, hx, hy); ln(c, oc, 13, k * 16 * wide, -63, k * 16 * wide + (hx - k * 16 * wide) * .4, -63 + (hy + 63) * .4); }); };
+  const arm = k => { let hx = k * 26 * wide, hy = -42 + Math.abs(sw) * -2; if (ride) { hx = f * (ride === 'bike' ? 30 : 32); hy = ride === 'bike' ? -44 : -52; } else if (o.wave && k > 0) { hx = 34; hy = -92 + Math.sin((o.idle || 0) * 12) * 6; } else if (o.hold) { hx = k * 9 + 12 * f; hy = -48; } else hx += sw * k * -6; grp(c, () => { ln(c, sk, 10, k * 17 * wide, -62, hx, hy); ln(c, oc, 13, k * 16 * wide, -63, k * 16 * wide + (hx - k * 16 * wide) * .4, -63 + (hy + 63) * .4); }); if (p.nail) for (let i = -1; i < 2; i++) el(c, hx + i * 3.1, hy + (o.wave && k > 0 && !ride ? -4 : 4), 1.6, 1.9, p.nail); };
   arm(-f);
   // גוף
   c.save(); c.scale(wide, 1); grp(c, () => {

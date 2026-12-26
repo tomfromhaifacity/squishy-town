@@ -93,7 +93,7 @@ $('#bSet').onclick = function set() {
     m.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { S.say = +b.dataset.say; save(); m.querySelectorAll('[data-say]').forEach(q => q.className = 'b ' + (q === b ? 'y' : 'w')); speak('סקווישי! אני אוהבת סקווישי.', 1); });
     m.querySelector('#v5').onclick = saveCode;
     m.querySelector('#v3').onclick = () => modal(`<h2>להתחיל מהתחלה?</h2><p>הכסף, הלבבות והאוסף יימחקו.</p><div class="row"><button class="b" data-x>לא, להמשיך לשחק</button><button class="b w" id="v4">כן, למחוק הכול</button></div>`, m => m.querySelector('#v4').onclick = () => {
-      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); resetCity(); maker(1);
+      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, sl: [], nails: null, phone: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); delete S.look.nail; try { localStorage.removeItem(KEY + 'Ph'); shots = []; } catch (e) {} resetCity(); maker(1);
     });
   });
 };

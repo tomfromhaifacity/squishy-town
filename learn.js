@@ -17,6 +17,11 @@ const addHint = a => `מחברים קודם עשרות: ${eq(a.map(x => x - x % 
 // ===== עודף בחנות הסקווישי =====
 function money(s) {
   const l = mLv(), n = l < 1 ? 1 : l < 3 ? rnd2(1, 3) : rnd2(2, 6), t = n * s.p > 95 ? 1 : n, tot = t * s.p, bill = l < 1 && tot < 20 ? pick([20, 50]) : billFor(tot) || 100, ch = bill - tot;
+  // לפעמים הלקוח משלם בדיוק, ואין שאלה
+  if (Math.random() < .45) {
+    tale(`${t > 1 ? `אני רוצה ${t === 2 ? 'שני' : t} סקווישי כאלה. ` : ''}הנה ${shk(tot)}, בדיוק!`);
+    put(`<div class="bill"><span>${ic(s.id, 70)}<b>${s.p} ₪</b></span>${t > 1 ? `<i>${eq('× ' + t)}</i>` : ''}<span class="note">${tot} ₪</span></div><p class="big">הלקוח שילם בדיוק. לא צריך עודף!</p><div class="row"><button class="b" id="tk">לקחת את הכסף</button></div>`); $('#tk').onclick = () => pack(s, 1); return;
+  }
   tale(`${t > 1 ? `אני רוצה ${t === 2 ? 'שני' : t} סקווישי כאלה. ` : ''}הנה ${bill} שקלים. כמה עודף מגיע לי?`);
   mathAsk({ top: `<div class="bill"><span>${ic(s.id, 70)}<b>${s.p} ₪</b></span>${t > 1 ? `<i>${eq('× ' + t)}</i>` : ''}<span class="note">${bill} ₪</span></div>`, ask: `${t > 1 ? `כל סקווישי עולה ${s.p} ₪. הלקוח קונה ${t}` : `הסקווישי עולה ${s.p} ₪. הלקוח`}${t > 1 ? ', ו' : ' '}משלם ${bill} ₪. כמה עודף?`, ans: ch, more: [tot, bill - s.p], hint: t > 1 ? `קודם מחשבים כמה עולה הכול: ${eq(`${t} × ${s.p}`)}. אחר כך מורידים מ־${bill}.` : subHint(bill, tot) }, w => pack(s, w));
 }
@@ -28,8 +33,10 @@ function groCash() {
     const l = mLv(), n = l < 2 ? 2 : l < 4 ? 3 : 4, mx = Math.floor(94 / n), it = shuf(GOODS).slice(0, n).map(g => [g[0], rnd2(l < 1 ? 5 : 8, Math.min(mx, 16 + l * 7))]), tot = it.reduce((a, i) => a + i[1], 0);
     const list = `<div class="bill">${it.map(i => `<span>${ic(i[0], 62)}<b>${i[1]} ₪</b></span>`).join('')}</div>`; tale('שלום! כמה עולה הכול ביחד?');
     mathAsk({ top: list, ask: 'כמה עולה הכול ביחד?', ans: tot, hint: addHint(it.map(i => i[1])) }, w => {
-      sfx.good(); const bill = billFor(tot) || 100; tale(`נכון! הנה ${bill} שקלים. כמה עודף מגיע לי?`);
-      mathAsk({ top: `<div class="bill"><span class="note">${bill} ₪</span><i>${eq('−')}</i><span class="note">${tot} ₪</span></div>`, ask: `הקנייה עולה ${tot} ₪, והלקוח משלם ${bill} ₪. כמה עודף?`, ans: bill - tot, more: [bill - tot + 10], hint: subHint(bill, tot) }, w2 => { sfx.good(); tale(pick(THX)); pay(w + w2 ? 5 : 8); put('<p class="big">כל הכבוד! הקופה מסודרת!</p>'); leave(it[0][0], groCash); });
+      sfx.good(); const end = m => { sfx.good(); tale(pick(THX)); pay(m); put('<p class="big">כל הכבוד! הקופה מסודרת!</p>'); leave(it[0][0], groCash); };
+      if (Math.random() < .45) { tale(`נכון! הנה ${shk(tot)}, בדיוק!`); put(`<div class="bill"><span class="note">${tot} ₪</span></div><p class="big">הלקוח שילם בדיוק. לא צריך עודף!</p><div class="row"><button class="b" id="tk">לקחת את הכסף</button></div>`); $('#tk').onclick = () => end(w ? 4 : 6); return; }
+      const bill = billFor(tot) || 100; tale(`נכון! הנה ${bill} שקלים. כמה עודף מגיע לי?`);
+      mathAsk({ top: `<div class="bill"><span class="note">${bill} ₪</span><i>${eq('−')}</i><span class="note">${tot} ₪</span></div>`, ask: `הקנייה עולה ${tot} ₪, והלקוח משלם ${bill} ₪. כמה עודף?`, ans: bill - tot, more: [bill - tot + 10], hint: subHint(bill, tot) }, w2 => end(w + w2 ? 5 : 8));
     });
   });
 }

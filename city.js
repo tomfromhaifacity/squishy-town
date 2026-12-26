@@ -14,13 +14,13 @@ const B = [
   { id: 'n2', k: 'tower', x: 2730, y: 560, w: 300, h: 400, col: '#8fc6e8', roof: '#4f8fc0', n: 'בית דירות' },
   { id: 'n3', k: 'house', x: 3090, y: 560, w: 290, h: 200, col: '#b9e3a0', roof: '#c9704a', n: 'בית משפחת לוי' },
   { id: 'clothes', k: 'shop', x: 3530, y: 560, w: 400, h: 250, col: '#ffe08a', aw: '#a77ad6', n: 'חנות בגדים', room: 'clothes', ic: 'dress', top: 'dress', win: ['dress', 'heart', 'dress', 'dress', 'heart', 'dress'] },
-  { id: 'n4', k: 'house', x: 4000, y: 560, w: 300, h: 220, col: '#ffc3a8', roof: '#7a8fd0', n: 'בית משפחת מזרחי' },
+  { id: 'salon', k: 'shop', x: 3990, y: 560, w: 330, h: 250, col: '#ffd0e0', aw: '#ff6f9c', n: 'סלון יופי', room: 'salon', ic: 'polish', top: 'polish', win: ['pol0', 'pol1', 'heart', 'pol2', 'pol3', 'flow'] },
   { id: 'pizza', k: 'shop', x: 170, y: 1560, w: 460, h: 260, col: '#fff0d0', aw: '#d8433a', n: 'פיצריה', room: 'pizza', ic: 'pizza', top: 'pizza', win: ['pizza', 'tomato', 'pizza', 'pizza', 'corn', 'pizza'] },
   { id: 'grocery', k: 'shop', x: 790, y: 1560, w: 345, h: 250, col: '#ffe2ae', aw: '#4fa06a', n: 'מכולת', room: 'grocery', ic: 'lolly', top: 'lolly', win: ['cola', 'chocb', 'gummy', 'lemo', 'candy', 'grape'] },
   { id: 'library', k: 'shop', x: 1385, y: 1560, w: 340, h: 250, col: '#d9c6f0', aw: '#8a6fc0', n: 'ספרייה', room: 'library', ic: 'bookI', top: 'bookI', win: ['bookI', 'star', 'bookI', 'bookI', 'heart', 'bookI'] },
   { id: 'n7', k: 'tower', x: 1780, y: 1560, w: 310, h: 390, col: '#ffd0a0', roof: '#d9804a', n: 'בית דירות' },
   { id: 'sushi', k: 'stand', x: 2270, y: 1560, w: 320, h: 190, col: '#c98a55', aw: '#3f6fb5', n: 'דוכן סושי', room: 'sushi', ic: 'salmon', top: 'salmon' },
-  { id: 'n8', k: 'house', x: 2880, y: 1560, w: 300, h: 220, col: '#fff0b0', roof: '#4fa08f', n: 'בית משפחת אברהם' },
+  { id: 'slime', k: 'shop', x: 2870, y: 1560, w: 335, h: 250, col: '#b8ecc0', aw: '#8d5fc9', n: 'חנות סליים', room: 'slime', ic: SLSH[0], top: SLSH[2], win: [SLSH[1], SLSH[3], SLSH[4], SLSH[5], SLSH[0], SLSH[6]] },
   { id: 'n9', k: 'tower', x: 3250, y: 1560, w: 330, h: 410, col: '#e8b8d8', roof: '#a86f9f', n: 'בית דירות' },
   { id: 'n10', k: 'house', x: 3960, y: 1560, w: 310, h: 210, col: '#c9e8b0', roof: '#e8705a', n: 'בית משפחת דהן' },
   { id: 'cinema', k: 'shop', x: 4440, y: 560, w: 500, h: 310, col: '#c9505f', aw: '#ffcb3c', n: 'קולנוע', room: 'cinema', ic: 'film', top: 'popc', win: ['film', 'popc', 'cat', 'dino', 'popc', 'film'], bulbs: 1 },
@@ -342,5 +342,6 @@ if (S.made && !S.tips.v4) {
   modal(`<h2>${nw.length === 1 ? 'נפתחה ספרייה!' : 'העיר גדלה!'}</h2><p>${nw.length === 1 ? 'יש בה סיפורים עם שאלות וחידות חשבון. לוחצים על המפה כדי להגיע:' : 'נפתחו מקומות חדשים. לוחצים על המפה כדי להגיע:'}</p><div class="places">${nw.map(i => B.find(b => b.id === i)).map(b => `<div class="it">${ic(b.ic, 72)}${b.n}</div>`).join('')}</div><div class="row"><button class="b" data-x>יאללה!</button></div>`);
 }
 else if (S.made && !S.tips.v5) modal(`<h2>הגיעו סקווישי נדירים!</h2><p>זהב, כסף, נצנצים, בועות ג׳ל ועוד. מחפשים אותם בקופסת ההפתעה בחנות הסקווישי:</p><div class="places">${['cat.gold', 'heart.gel', 'bunny.rain', 'bear.glow'].map(i => `<div class="it">${ic(i, 72)}</div>`).join('')}</div><div class="row"><button class="b" data-x>יאללה!</button></div>`);
-S.tips.v5 = 1;
+else if (S.made && !S.tips.v6) modal(`<h2>חדש בעיר!</h2><p>מכינים סליים, מעצבים ציפורניים וקונים טלפון. את החנויות מוצאים במפה:</p><div class="places">${['slime', 'salon'].map(i => B.find(b => b.id === i)).map(b => `<div class="it">${ic(b.ic, 72)}${b.n}</div>`).join('')}<div class="it">${ic('phoneI', 72)}טלפון</div></div><div class="row"><button class="b" data-x>יאללה!</button></div>`);
+S.tips.v5 = S.tips.v6 = 1; save();
 requestAnimationFrame(frame);
