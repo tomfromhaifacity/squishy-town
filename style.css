@@ -130,3 +130,4 @@ canvas{display:block}
 .tray{position:sticky;bottom:-28px;background:#f2f7e2;padding:8px 0 14px;z-index:2}.shf.job>span{cursor:default}
 @media(max-width:640px){[data-r=grocery] .stage{flex-basis:30%}[data-r=grocery] .panel{padding-top:10px}[data-r=grocery] .tabs{margin-bottom:8px}[data-r=grocery] .big{margin-bottom:6px;font-size:20px}.plan .shf{width:190px}.plan .shf.see>*{height:38px}.shf.job>*{height:74px}.plan+.shf.job>*{height:59px;padding-bottom:9px}.tray{gap:6px;margin-top:4px}.tray [data-k]{width:66px;height:74px}}
 @media(min-width:641px){#pan:has(.plan){display:grid;grid-template-columns:auto minmax(0,416px);gap:0 28px;justify-content:center;align-items:start}#pan:has(.plan) .tray{grid-column:1/-1}.plan .shf{width:260px}.plan+.shf.job{width:100%}}
+#c2{width:100%;max-width:460px;border:3px solid var(--ink);border-radius:16px;padding:10px;font:15px monospace;resize:none;margin-bottom:12px}
