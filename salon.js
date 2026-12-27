@@ -46,10 +46,10 @@ function nailJob() {
   put('<p class="big">הנה באה לקוחה...</p>');
   enter(() => {
     const l = rm.lv = rm.lv || 0, w = { c: pick(COL.map((_, i) => i)), f: l ? pick([0, 1, 2, 3]) : pick([0, 1]), s: l && Math.random() < .7 ? pick(NST.slice(1)) : null }; if (w.f === 3 && w.c === 8) w.c = 0;
-    const say = `אפשר לק ${COL[w.c][1]}${NFS[w.f]}${w.s ? (w.f ? ', ועם' : ' עם') + ' מדבקות של ' + w.s[1] : ''}?`; tale(say);
+    const say = `אפשר לק ${COL[w.c][1]}${NFS[w.f]}${w.s ? (w.f ? ', ועם' : ' עם') + ' מדבקות של ' + w.s[1] : ''}?`; fresh(); tale(say);
     nailTable(rm.cust.look.skin, { n: bareN(), sh: pick([0, 1, 2]) }, `<p class="big order">${say}</p>`, 'לייבש במנורה', (N, sh, dry) => {
       const bad = N.some(n => n.c !== w.c) ? `ביקשתי לק ${COL[w.c][1]} בכל הציפורניים.` : N.some(n => n.f !== w.f) ? (w.f ? `ביקשתי לק${NFS[w.f]}.` : 'ביקשתי לק מבריק ורגיל.') : w.s && !N.some(n => n.s === w.s[0]) ? `ביקשתי מדבקות של ${w.s[1]}.` : !w.s && N.some(n => n.s) ? 'לא ביקשתי מדבקות.' : '';
-      if (bad) { sfx.bad(); return tale('כמעט! ' + bad); }
+      if (bad) return oops('כמעט! ' + bad, () => noDeal(was(`לק ${COL[w.c][1]}${NFS[w.f]}${w.s ? ', מדבקות: ' + w.s[1] : ''}`), nailJob));
       dry(() => { rm.lv++; sfx.good(); tale(pick(THX)); pay(8); leave('polish', nailJob); });
     });
   }, 1);

@@ -36,10 +36,10 @@ function slimeJob() {
   put('<p class="big">הנה בא לקוח...</p>');
   enter(() => {
     const l = rm.lv = rm.lv || 0, w = { c: shuf(COL.map((_, i) => i)).slice(0, l < 1 ? 1 : l < 4 ? 2 : pick([2, 3])), v: pick([0, 1, 2]), g: 0, b: 0, d: 0 }; for (const k of shuf(['g', 'b', 'd']).slice(0, l < 1 ? 1 : l < 3 ? 2 : pick([1, 2, 3]))) w[k] = k === 'd' ? pick([1, 2, 3]) : 1;
-    const say = `אני רוצה ${slName(w)}. שיהיה ${SV[w.v]}!`; tale(say);
+    const say = `אני רוצה ${slName(w)}. שיהיה ${SV[w.v]}!`; fresh(); tale(say);
     slTable({ c: [w.c[0] === 8 ? 2 : 8], g: 0, b: 0, d: 0, v: w.v === 1 ? 0 : 1 }, `<p class="big order">${say}</p>`, 'להגיש ללקוח', q => {
       const bad = w.c.some(i => !q.c.includes(i)) || q.c.length !== w.c.length ? `הצבעים צריכים להיות ${listH(w.c.map(i => COL[i][1]))}.` : q.v !== w.v ? `ביקשתי סליים ${SV[w.v]}.` : !!q.g !== !!w.g ? (w.g ? 'שכחת את הנצנצים.' : 'לא ביקשתי נצנצים.') : !!q.b !== !!w.b ? (w.b ? 'שכחת את החרוזים.' : 'לא ביקשתי חרוזים.') : q.d !== w.d ? (w.d ? `ביקשתי ${SD[w.d]}.` : 'לא ביקשתי קישוטים.') : '';
-      if (bad) { sfx.bad(); return tale('כמעט! ' + bad); }
+      if (bad) return oops('כמעט! ' + bad, () => { rm.lv = Math.max(0, rm.lv - 1); noDeal(was(`${slName(w)}, ${SV[w.v]}`, ic(slKey(w), 100)), slimeJob); });
       rm.lv++; sfx.good(); const k = slKey(q); tale(pick(THX)); pay(7 + w.c.length); put(`<p class="big">כל הכבוד! הסליים מוכן!</p><div class="mbox">${ic(k, 150)}</div>`); leave(k, slimeJob);
     });
   });

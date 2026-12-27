@@ -31,7 +31,9 @@ const hebs = () => speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.la
 try { speechSynthesis.addEventListener('voiceschanged', loadV); } catch (e) {}
 // "סקווישי" כמו squishy באנגלית, עם צליל W
 const SAY = 'סְקוּאִישִׁי';
-function speak(s, force) { if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const t = nikud(sayH(s)).replace(/([א-ת]?)סקווישי/g, (_, p) => (p === 'ה' ? 'הַ' : p === 'ב' ? 'בְּ' : p) + SAY), u = new SpeechSynthesisUtterance(t); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+// משפט באנגלית נקרא בקול אנגלי
+function speakEn(s, force) { if (!S.voice && !force) return; try { const a = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), v = a.find(v => /samantha|ava|allison|google us|aria|jenny/i.test(v.name)) || a.find(v => /karen|daniel|moira|google uk/i.test(v.name)) || a.find(v => v.default) || a.find(v => /US/i.test(v.lang)) || a[0]; if (!v) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = .8; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+function speak(s, force) { if (isEn(s)) return speakEn(s, force); if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const t = nikud(sayH(s)).replace(/([א-ת]?)סקווישי/g, (_, p) => (p === 'ה' ? 'הַ' : p === 'ב' ? 'בְּ' : p) + SAY), u = new SpeechSynthesisUtterance(t); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // קוד שמירה: מעביר את ההתקדמות למכשיר אחר, או לאייקון חדש במסך הבית
@@ -91,7 +93,7 @@ $('#bSet').onclick = function set() {
     m.querySelector('#v1').onclick = () => { S.snd = !S.snd; save(); set(); }; const b = m.querySelector('#v2'); if (b) b.onclick = () => { S.voice = !S.voice; hush(); save(); set(); };
     m.querySelector('#v5').onclick = saveCode;
     m.querySelector('#v3').onclick = () => modal(`<h2>להתחיל מהתחלה?</h2><p>הכסף, הלבבות והאוסף יימחקו.</p><div class="row"><button class="b" data-x>לא, להמשיך לשחק</button><button class="b w" id="v4">כן, למחוק הכול</button></div>`, m => m.querySelector('#v4').onclick = () => {
-      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, sl: [], nails: null, phone: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); delete S.look.nail; try { localStorage.removeItem(KEY + 'Ph'); shots = []; } catch (e) {} resetCity(); maker(1);
+      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, sl: [], nails: null, phone: 0, enLv: 0, schLv: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); delete S.look.nail; try { localStorage.removeItem(KEY + 'Ph'); shots = []; } catch (e) {} resetCity(); maker(1);
     });
   });
 };

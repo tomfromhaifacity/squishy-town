@@ -15,21 +15,33 @@ const RM = {
   home: { t: 'הבית שלי', wall: '#c9b3ec', w2: '#d5c3f2', fl: '#f0cfa8', bg: '#efe6fb', tabs: [['האוסף שלי', homeCol], ['הארון שלי', () => maker(2, () => tab(0))]] },
 };
 let rm = null; // {id, cust, t, stop[]}
-const pan = () => $('#pan'), tale = (s, quiet) => { const b = $('#bub'); if (!b) return; b.textContent = s; if (!quiet) speak(s); };
+const pan = () => $('#pan'), tale = (s, quiet) => { const b = $('#bub'); if (!b) return; b.textContent = s; b.dir = isEn(s) ? 'ltr' : 'rtl'; if (!quiet) speak(s); };
 const later = (f, ms) => { const k = rm, i = setTimeout(() => k === rm && f(), ms); rm.stop.push(() => clearTimeout(i)); };
-const tabClean = () => { rm.stop.forEach(f => f()); rm.stop = []; rm.cust = null; };
+const tabClean = () => { noTry(); rm.stop.forEach(f => f()); rm.stop = []; rm.cust = null; };
+
+// ===== שתי הזדמנויות לכל תשובה =====
+// fresh פותח שאלה חדשה, oops סופר טעות. אחרי שתי טעויות out נקרא, ועוברים הלאה
+const tryUI = () => { const e = $('#tries'); if (e) { e.hidden = rm.tr == null; e.innerHTML = [0, 1].map(i => `<i class="${i < rm.tr ? 'x' : ''}">${i < rm.tr ? '✗' : ''}</i>`).join(''); e.setAttribute('aria-label', `טעויות: ${rm.tr || 0} מתוך 2`); } };
+const fresh = () => { rm.tr = 0; tryUI(); }, noTry = () => { if (rm) { rm.tr = null; tryUI(); } };
+function oops(say, out) { if (rm.tr > 1) return; rm.tr++; sfx.bad(); tryUI(); if (rm.tr < 2) { tale(isEn(say) ? say : say + ' נשאר עוד ניסיון אחד.'); return; } pan().querySelectorAll('button').forEach(b => b.disabled = true); out(); }
+// הלקוח יוצא מאוכזב, ורואים מה הייתה התשובה הנכונה
+function noDeal(ans, next, say = pick(['חבל... זה לא מה שרציתי.', 'לא נורא. אולי בפעם אחרת.'])) {
+  const u = rm.cust, g = u.look.lash, H = $('.stage').clientWidth / $('.stage').clientHeight * 150; tale(say); u.sad = 1; later(() => { if (rm.cust === u) Object.assign(u, { to: -H - 60, cb: 0 }); }, 1500);
+  put(`<div class="lost"><span class="xx">✗</span><p class="big">${g ? 'הלקוחה יצאה מאוכזבת' : 'הלקוח יצא מאוכזב'}</p></div>${ans}<div class="row" style="margin-top:16px"><button class="b" id="nx">ללקוח הבא</button></div>`); $('#nx').onclick = () => { sfx.tap(); next(); }; $('.panel').scrollTop = 0;
+}
+const was = (t, pics = '') => `<div class="hint"><b>התשובה הנכונה:</b> ${t}${pics ? `<div class="row">${pics}</div>` : ''}</div>`;
 
 function openRoom(id) {
   const r = RM[id], e = $('#room'); e.dataset.r = id; rm = { id, t: 0, stop: [], cust: null, happy: 0 }; e.hidden = false; $('#acts').innerHTML = '';
-  e.innerHTML = `<div class="stage"><canvas></canvas><div class="top"><div class="pill">${ic('coin', 30)}<b id="rm">${S.money}</b></div><button class="b w" id="exit">לצאת לרחוב</button></div><div class="bub" id="bub"></div></div><div class="panel" style="--bgp:${r.bg}"><div class="in"><div class="tabs">${r.tabs.map((t, i) => `<button data-t="${i}">${t[0]}</button>`).join('')}</div><div id="pan"></div></div></div>`;
+  e.innerHTML = `<div class="stage"><canvas></canvas><div class="top"><div class="pill">${ic('coin', 30)}<b id="rm">${S.money}</b></div><div class="tries" id="tries" hidden></div><button class="b w" id="exit">לצאת לרחוב</button></div><div class="bub" id="bub"></div></div><div class="panel" style="--bgp:${r.bg}"><div class="in"><div class="tabs">${r.tabs.map((t, i) => `<button data-t="${i}">${t[0]}</button>`).join('')}</div><div id="pan"></div></div></div>`;
   hyd(e); $('#bub').onclick = () => speak($('#bub').textContent, 1);
   $('#exit').onclick = () => { sfx.tap(); hush(); curtain(() => { tabClean(); rm = null; e.hidden = true; e.innerHTML = ''; hud(); gift(); }); };
   e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sfx.tap(); tab(+b.dataset.t); });
   const k = rm; let last = performance.now(); (function loop(n) { if (rm !== k) return; requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; rm.t += dt; if ($('#make').hidden) scene(e.querySelector('.stage canvas'), r, dt); })(last);
   tab(0);
 }
-function tab(i) { if (!rm) return; tabClean(); $('#room').querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t == i)); pan().innerHTML = ''; tale('', 1); RM[rm.id].tabs[i][1](); }
-const put = html => { pan().innerHTML = html; hyd(pan()); squish(pan()); };
+function tab(i) { if (!rm) return; tabClean(); $('#room').querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t == i)); pan().inert = false; pan().innerHTML = ''; tale('', 1); RM[rm.id].tabs[i][1](); }
+const put = html => { pan().inert = false; pan().innerHTML = html; hyd(pan()); squish(pan()); };
 
 function scene(cv, r, dt) {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== (w * DPR | 0) || cv.height !== (h * DPR | 0)) { cv.width = w * DPR; cv.height = h * DPR; }
@@ -49,23 +61,25 @@ function scene(cv, r, dt) {
   r.deco?.(c, H, t, A, shelf, n);
   }, 2.2);
   const s = SELL[id]; c.save(); c.translate(92, -58); c.scale(.98, .98); drawPerson(c, s.look, { idle: t, t, blink: t % 4 < .13, dx: -.6, wave: rm.happy > 0, sh: 0 }); c.restore();
+  r.front?.(c, H, t);
   // הדמות שלנו ליד המוכר
   c.save(); c.translate(172, -58); c.scale(.92, .92); drawPerson(c, S.look, { idle: t + 1, blink: t % 3.1 < .13, dx: -.6, sh: 0, wave: rm.happy > 0 }); c.restore();
   grp(c, () => { rr(c, 30, -92, Math.max(210, H), 78, 10, mix(r.ct, -.12)); rr(c, 20, -100, Math.max(220, H), 20, 9, mix(r.ct, .25)); for (let x = 60; x < H + 60; x += 48) rr(c, x - 12, -70, 34, 46, 7, r.ct); }, 2.4);
   rm.happy = Math.max(0, rm.happy - dt);
-  const u = rm.cust; if (u) { const d = u.to - u.x, m = Math.abs(d) > 3; if (m) u.x += Math.sign(d) * Math.min(Math.abs(d), 190 * dt); else if (u.cb) { const f = u.cb; u.cb = 0; f(); } c.save(); c.translate(u.x, -10); const q = u.look.kid ? .95 : 1.1; c.scale(q, q); drawPerson(c, u.look, { idle: t, t, moving: m, dx: m ? Math.sign(d) : .6, wave: u.joy, item: u.item, hold: u.item, blink: t % 3.3 < .13 }); c.restore(); }
+  const u = rm.cust; if (u) { const d = u.to - u.x, m = Math.abs(d) > 3; if (m) u.x += Math.sign(d) * Math.min(Math.abs(d), 190 * dt); else if (u.cb) { const f = u.cb; u.cb = 0; f(); } c.save(); c.translate(u.x, -10); const q = u.look.kid ? .95 : 1.1; c.scale(q, q); drawPerson(c, u.look, { idle: t, t, moving: m, dx: m ? Math.sign(d) : .6, wave: u.joy, sad: u.sad, item: u.item, hold: u.item, blink: t % 3.3 < .13 }); c.restore(); }
 }
-const enter = (cb, girl) => { const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; rm.cust = { look: randLook(Math.random() < .5, girl), x: -H - 50, to: -Math.min(90, H * .5), cb }; };
-const leave = (item, next) => { const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; Object.assign(rm.cust, { joy: 1, item }); rm.happy = 1.4; later(() => { if (rm.cust) Object.assign(rm.cust, { joy: 0, to: -H - 60, cb: () => { rm.cust = null; later(next, 300); } }); }, 1300); };
+const enter = (cb, girl) => { noTry(); const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; rm.cust = { look: randLook(Math.random() < .5, girl), x: -H - 50, to: -Math.min(90, H * .5), cb }; };
+const leave = (item, next, ms = 1300) => { noTry(); const H = $('.stage').clientWidth / $('.stage').clientHeight * 150; Object.assign(rm.cust, { joy: 1, item }); rm.happy = 1.4; later(() => { if (rm.cust) Object.assign(rm.cust, { joy: 0, to: -H - 60, cb: () => { rm.cust = null; later(next, 300); } }); }, ms); };
 const THX = ['תודה רבה!', 'וואו, איזה יופי!', 'תודה, את מקסימה!', 'בדיוק מה שרציתי!', 'איזה שירות טוב!'];
 
 // ===== חנות הסקווישי =====
 function sellJob() {
-  put('<p class="big">הנה בא לקוח...</p>');
+  put('<p class="big">הנה בא לקוח...</p>'); const n = rm.sold = (rm.sold || 0) + 1, en = S.tips.en ? Math.random() < .33 : n > 1; // חלק מהלקוחות מדברים רק אנגלית
   enter(() => {
+    if (en) return enJob(); fresh();
     const opts = shuf(SQ).slice(0, 10), s = opts[0], hard = Math.random() < .35; tale(hard ? `אני רוצה סקווישי של ${s.r}. מה זה?` : pick([`שלום! אפשר לקנות סקווישי ${s.n}?`, `אני רוצה בבקשה סקווישי ${s.n}!`, `היי! יש לכם סקווישי ${s.n}?`]));
     put(`<div class="g">${shuf(opts).map(o => `<button class="it" data-o="${o.id}">${ic(o.id, 74)}${o.n}</button>`).join('')}</div>`);
-    pan().querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (b.dataset.o !== s.id) { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); tale(`לא, זה סקווישי ${sq(b.dataset.o).n}. ` + (hard ? `אני רוצה ${s.r}.` : `אני רוצה סקווישי ${s.n}.`)); return; } sfx.good(); money(s); });
+    pan().querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (b.dataset.o !== s.id) { shake(b); return oops(`לא, זה סקווישי ${sq(b.dataset.o).n}. ` + (hard ? `אני רוצה ${s.r}.` : `אני רוצה סקווישי ${s.n}.`), () => noDeal(was(`סקווישי ${s.n}`, ic(s.id, 90)), sellJob)); } sfx.good(); money(s); });
   });
 }
 function pack(s, wrong) { sfx.good(); tale(pick(THX)); put(`<p class="big">כל הכבוד! אפשר למעוך עד שהלקוח הבא מגיע</p>${sqBig(s.id, 150)}`); pay(wrong ? 4 : 5 + (mLv() / 2 | 0)); leave(s.id, sellJob); }
@@ -84,10 +98,10 @@ const CAFE = [['juice', 'מיץ'], ['choco', 'שוקו'], ['crois', 'קרואס�
 function cafeJob() {
   put('<p class="big">הנה בא לקוח...</p>'); rm.lv = rm.lv || 0;
   enter(() => {
-    const need = shuf(CAFE).slice(0, clamp(2 + (rm.lv / 2 | 0), 2, 4)), got = [], say = 'אפשר בבקשה ' + listH(need.map(n => n[1])) + '?'; let k = 0;
+    const need = shuf(CAFE).slice(0, clamp(2 + (rm.lv / 2 | 0), 2, 4)), got = [], say = 'אפשר בבקשה ' + listH(need.map(n => n[1])) + '?'; let k = 0; fresh();
     const show = () => { tale(say); const me = ++k; later(() => { if (k === me && got.length < need.length) tale('זוכרת מה ביקשתי?', 1); }, 5500); }; show();
     put(`<p class="big">זכרי את ההזמנה ושימי הכול על המגש</p><div class="g">${CAFE.map(f => `<button class="it" data-f="${f[0]}">${ic(f[0], 74)}${f[1]}</button>`).join('')}</div><br><div class="row"><button class="b w" id="again">לשמוע שוב</button></div>`); $('#again').onclick = show;
-    pan().querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if (got.includes(b.dataset.f)) return; if (!need.some(n => n[0] === b.dataset.f)) { sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); toast('את זה לא ביקשו'); return; } sfx.pop(); b.classList.add('good'); got.push(b.dataset.f); if (got.length === need.length) { k++; rm.lv++; sfx.good(); tale(pick(THX)); pay(3 + need.length); put('<p class="big">כל הכבוד! זכרת הכול!</p>'); leave(need[0][0], cafeJob); } });
+    pan().querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if (got.includes(b.dataset.f)) return; if (!need.some(n => n[0] === b.dataset.f)) { shake(b); return oops('את זה לא ביקשתי.', () => { k++; rm.lv = Math.max(0, rm.lv - 1); noDeal(was(listH(need.map(n => n[1])), need.map(n => ic(n[0], 64)).join('')), cafeJob); }); } sfx.pop(); b.classList.add('good'); got.push(b.dataset.f); if (got.length === need.length) { k++; rm.lv++; sfx.good(); tale(pick(THX)); pay(3 + need.length); put('<p class="big">כל הכבוד! זכרת הכול!</p>'); leave(need[0][0], cafeJob); } });
   });
 }
 // ===== פיצריה =====
@@ -95,14 +109,14 @@ const TOP = [['olive', 'זיתים', n => cnt(n, 'זית', 'זיתים')], ['mus
 function pizzaJob() {
   put('<p class="big">הנה בא לקוח...</p>');
   enter(() => {
-    const need = shuf(TOP).slice(0, pick([2, 2, 3])).map(t => [t[0], t[1], pick([1, 2, 3, 4]), t[2]]), on = []; tale('אני רוצה פיצה עם ' + listH(need.map(n => n[3](n[2]))));
+    const need = shuf(TOP).slice(0, pick([2, 2, 3])).map(t => [t[0], t[1], pick([1, 2, 3, 4]), t[2]]), on = []; fresh(); tale('אני רוצה פיצה עם ' + listH(need.map(n => n[3](n[2]))));
     put(`<div class="row" style="margin-bottom:12px">${need.map(n => `<span class="pill">${ic(n[0], 34)}<b>${n[2]}</b></span>`).join('')}</div><canvas id="pz" style="width:250px;height:250px;margin:0 auto 12px"></canvas><div class="g" style="max-width:560px;margin:auto">${TOP.map(t => `<button class="it" data-p="${t[0]}">${ic(t[0], 56)}${t[1]}</button>`).join('')}</div><br><div class="row"><button class="b" id="oven">לתנור!</button><button class="b w" id="undo">להוריד אחד</button></div>`);
     const cv = $('#pz'), c = cv.getContext('2d'); cv.width = cv.height = 250 * DPR;
     const draw = (bake = 0) => { c.setTransform(DPR * 2.4, 0, 0, DPR * 2.4, 125 * DPR, 125 * DPR); c.clearRect(-60, -60, 120, 120); el(c, 1, 3, 49, 48, '#5b342022'); el(c, 0, 0, 49, 48, bake ? '#c9803a' : '#e8b06b'); el(c, 0, 0, 43, 42, '#e8583f'); el(c, 0, 0, 40, 39, bake ? '#ffc94a' : '#fff0b8'); for (let i = 0; i < 9; i++) el(c, Math.cos(i * 2.4) * (8 + i * 3), Math.sin(i * 2.4) * (8 + i * 3), 6, 4, bake ? '#ffb02e' : '#ffe58a'); on.forEach((k, i) => { const a = i * 2.4 + .5, r = 9 + Math.sqrt(i) * 8; c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r); c.scale(.17, .17); art[k](c); c.restore(); }); }; draw();
     pan().querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (on.length > 15) return; sfx.pop(); on.push(b.dataset.p); draw(); }); $('#undo').onclick = () => { sfx.tap(); on.pop(); draw(); };
     $('#oven').onclick = () => {
       const cnt = k => on.filter(x => x === k).length, bad = need.find(n => cnt(n[0]) !== n[2]), ex = on.find(k => !need.some(n => n[0] === k));
-      if (ex) { sfx.bad(); return tale(`לא ביקשתי ${TOP.find(t => t[0] === ex)[1]}. אפשר להוריד?`); } if (bad) { sfx.bad(); return tale(cnt(bad[0]) < bad[2] ? `צריך עוד ${bad[1]}` : `יש יותר מדי ${bad[1]}`); }
+      if (ex || bad) return oops(ex ? `לא ביקשתי ${TOP.find(t => t[0] === ex)[1]}.` : cnt(bad[0]) < bad[2] ? `צריך עוד ${bad[1]}.` : `יש יותר מדי ${bad[1]}.`, () => noDeal(was('פיצה עם ' + listH(need.map(n => n[3](n[2])))), pizzaJob));
       pan().querySelectorAll('button').forEach(b => b.disabled = true); tale('הפיצה בתנור... איזה ריח!'); tone(200, 1.2, 'sine', .08, 0, 420); later(() => { draw(1); sfx.good(); tale(pick(THX)); pay(6); leave('pizza', pizzaJob); }, 1500);
     };
   });
@@ -112,12 +126,12 @@ const SUS = [['salmon', 'סלמון'], ['tuna', 'טונה'], ['egg', 'ביצה']
 function sushiJob() {
   put('<p class="big">הנה בא לקוח...</p>');
   enter(() => {
-    const need = shuf(SUS).slice(0, 2).map(s => ({ id: s[0], n: s[1], roll: /cuke|avr|carrot/.test(s[0]), k: pick([1, 2, 3]) })); tale('אפשר בבקשה ' + listH(need.map(n => cnt(n.k, n.roll ? 'רול' : 'סושי', n.roll ? 'רולים' : 'סושי') + ` עם ${n.n}`)));
+    const need = shuf(SUS).slice(0, 2).map(s => ({ id: s[0], n: s[1], roll: /cuke|avr|carrot/.test(s[0]), k: pick([1, 2, 3]) })); fresh(); tale('אפשר בבקשה ' + listH(need.map(n => cnt(n.k, n.roll ? 'רול' : 'סושי', n.roll ? 'רולים' : 'סושי') + ` עם ${n.n}`)));
     put(`<p class="big">לוחצים על הסושי הנכון כשהוא עובר</p><div class="belt"></div><div class="row" id="nd"></div>`);
     const nd = () => { $('#nd').innerHTML = need.map(n => `<span class="pill">${ic(n.id, 44)}<b>${n.k ? 'עוד ' + n.k : 'יש!'}</b></span>`).join(''); hyd($('#nd')); }; nd();
     const belt = pan().querySelector('.belt'), W = Math.max(belt.clientWidth + 110, 660), N = Math.floor(W / 110), ps = []; let on = 1, last = performance.now();
     const fill = p => { p.id = Math.random() < .55 ? pick(need.filter(n => n.k).concat(need[0])).id : pick(SUS)[0]; p.e.innerHTML = ic(p.id, 92); p.e.setAttribute('aria-label', SUS.find(s => s[0] === p.id)[1]); hyd(p.e); p.e.style.visibility = ''; };
-    for (let i = 0; i < N; i++) { const p = { x: i * W / N, e: document.createElement('button') }; belt.append(p.e); fill(p); ps.push(p); p.e.onpointerdown = () => { if (!on || p.e.style.visibility) return; const n = need.find(n => n.id === p.id && n.k); if (!n) { sfx.bad(); toast('את זה לא ביקשו'); return; } sfx.pop(); n.k--; p.e.style.visibility = 'hidden'; nd(); if (need.every(n => !n.k)) { on = 0; sfx.good(); tale(pick(THX)); pay(6); leave(need[0].id, sushiJob); } }; }
+    for (let i = 0; i < N; i++) { const p = { x: i * W / N, e: document.createElement('button') }; belt.append(p.e); fill(p); ps.push(p); p.e.onpointerdown = () => { if (!on || p.e.style.visibility) return; const n = need.find(n => n.id === p.id && n.k); if (!n) return oops('את זה לא ביקשתי.', () => { on = 0; noDeal(was(listH(need.map(n => n.n)), need.map(n => ic(n.id, 70)).join('')), sushiJob); }); sfx.pop(); n.k--; p.e.style.visibility = 'hidden'; nd(); if (need.every(n => !n.k)) { on = 0; sfx.good(); tale(pick(THX)); pay(6); leave(need[0].id, sushiJob); } }; }
     rm.stop.push(() => on = 0); (function go(n) { if (!on || !belt.isConnected) return; requestAnimationFrame(go); const dt = Math.min(.05, (n - last) / 1000 || 0); last = n; for (const p of ps) { p.x += 78 * dt; if (p.x > W - 105) { p.x -= W; fill(p); } p.e.style.transform = `translateX(${p.x}px)`; } })(last);
   });
 }

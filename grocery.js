@@ -43,14 +43,15 @@ function shelfUI(o) {
   put(`${o.top || ''}<div class="shf job" style="--c:${o.cols}">${on.map((_, i) => `<button data-z="${i}" aria-label="מקום ${i + 1}"></button>`).join('')}${'<span></span>'.repeat((o.cols - n % o.cols) % o.cols)}</div>${o.ends ? `<div class="ends"><b>${o.ends[0]}</b><b>${o.ends[1]}</b></div>` : ''}<div class="tray"></div>`);
   const box = pan().querySelector('.shf.job'), tr = pan().querySelector('.tray'), slots = [...box.querySelectorAll('button')];
   const paint = () => { slots.forEach((b, i) => { b.innerHTML = on[i] ? pic1(on[i]) : ''; b.className = ok[i] ? 'ok' : on[i] ? '' : 'free'; }); hyd(box); tr.innerHTML = keys.map(k => `<button data-k="${k}" aria-label="${gName(o.item(k)[0])}" aria-pressed="${sel === k}" ${left[k] ? '' : 'disabled'}>${pic1(k)}${left[k] > 1 ? `<i>${left[k]}</i>` : ''}</button>`).join(''); hyd(tr); };
+  fresh(); const lose = () => { lock = 1; o.goal.forEach((k, i) => on[i] = k); ok.fill(1); sel = null; paint(); o.lose?.(); tale('לא נורא. ככה היה צריך לסדר.'); tr.innerHTML = '<span class="xx">✗</span><button class="b" id="nx">למדף הבא</button>'; $('#nx').onclick = () => { sfx.tap(); o.again(); }; };
   const back = i => { left[on[i]]++; on[i] = null; };
   const place = i => {
     if (lock || ok[i]) return; if (!sel) { if (on[i]) { sfx.tap(); back(i); paint(); } else toast('קודם בוחרים מוצר, ואחר כך מקום במדף'); return; }
-    if (o.now && o.goal[i] !== sel) { shake(slots[i]); tale(o.wrong); return; }
+    if (o.now && o.goal[i] !== sel) { shake(slots[i]); return oops(o.wrong, lose); }
     if (on[i]) back(i); on[i] = sel; left[sel]--; if (!left[sel]) sel = null; sfx.pop(); if (o.now) ok[i] = 1; paint();
     if (on.includes(null)) return; const bad = on.map((k, j) => k === o.goal[j] ? -1 : j).filter(j => j >= 0);
     if (!bad.length) { lock = 1; ok.fill(1); sel = null; paint(); return o.done(); }
-    lock = 1; on.forEach((_, j) => { if (!bad.includes(j)) ok[j] = 1; }); paint(); bad.forEach(j => shake(slots[j])); o.miss?.(n - bad.length); later(() => { bad.forEach(back); lock = 0; paint(); }, 1100);
+    lock = 1; on.forEach((_, j) => { if (!bad.includes(j)) ok[j] = 1; }); paint(); bad.forEach(j => shake(slots[j])); if (rm.tr) return oops('', lose); oops(o.miss(n - bad.length), lose); later(() => { bad.forEach(back); lock = 0; paint(); }, 1100);
   };
   slots.forEach((b, i) => b.onclick = () => place(i));
   const choose = k => { if (lock || !left[k]) return; sel = k; tr.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
@@ -71,13 +72,13 @@ function groOrder() {
   const k = ordK++ % 3, a = shuf(GOODS); let goal, item, say, ends, wrong;
   if (k === 0) { goal = ['0', '1', '2', '3']; item = i => [a[0][0], .5 + i * .2]; say = 'מסדרים מהקטן לגדול!'; ends = ['קטן', 'גדול']; wrong = 'זה לא המקום. איזה מהם קטן יותר?'; }
   else if (k === 1) { const p = shuf([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 4).sort((x, y) => x - y); goal = p.map(String); item = i => [a[goal.indexOf(i)][0], .9, +i]; say = 'מסדרים מהזול ליקר! המחיר כתוב על כל מוצר.'; ends = ['זול', 'יקר']; wrong = 'זה לא המקום. איזה מחיר קטן יותר?'; }
-  else { const u = pick([[0, 1], [0, 1, 2], [0, 0, 1]]), all = Array.from({ length: 8 }, (_, i) => a[u[i % u.length]][0]); const h = u.length === 2 ? 4 : 5; goal = all.slice(h); item = i => [i, .95]; say = 'מה בא אחר כך? ממשיכים את הסדר!'; wrong = 'זה לא המקום. מסתכלים על המדף למעלה ומנסים שוב.';
-    tale(say); return shelfUI({ goal, cols: goal.length, item, tray: goal, now: 1, wrong, top: `<p class="big">${say}</p><div class="shf see" style="--c:${h}">${all.slice(0, h).map(x => `<span>${ic(x, 54)}</span>`).join('')}</div>`, done: () => groWin(4, 'כל הכבוד! המדף מסודר!', groOrder) }); }
-  tale(say); shelfUI({ goal, cols: 4, item, tray: goal, now: 1, wrong, ends, top: `<p class="big">${say}</p>`, done: () => groWin(4, 'כל הכבוד! המדף מסודר!', groOrder) });
+  else { const u = pick([[0, 1], [0, 1, 2], [0, 0, 1]]), all = Array.from({ length: 8 }, (_, i) => a[u[i % u.length]][0]); const h = u.length === 2 ? 4 : 5; goal = all.slice(h); item = i => [i, .95]; say = 'מה בא אחר כך? ממשיכים את הסדר!'; wrong = 'זה לא המקום. מסתכלים על המדף למעלה.';
+    tale(say); return shelfUI({ goal, cols: goal.length, item, tray: goal, now: 1, wrong, again: groOrder, top: `<p class="big">${say}</p><div class="shf see" style="--c:${h}">${all.slice(0, h).map(x => `<span>${ic(x, 54)}</span>`).join('')}</div>`, done: () => groWin(4, 'כל הכבוד! המדף מסודר!', groOrder) }); }
+  tale(say); shelfUI({ goal, cols: 4, item, tray: goal, now: 1, wrong, again: groOrder, ends, top: `<p class="big">${say}</p>`, done: () => groWin(4, 'כל הכבוד! המדף מסודר!', groOrder) });
 }
 function groPlan() {
   rm.pl = rm.pl || 0; const rows = rm.pl ? 3 : 2, kinds = shuf(GOODS).slice(0, rows + 2).map(g => g[0]), goal = shuf(Array.from({ length: rows * 4 }, (_, i) => kinds[i % kinds.length])); tale('ככה המדף צריך להיראות. אפשר לסדר אותו בדיוק כמו בתמונה?');
-  shelfUI({ goal, cols: 4, item: k => [k, .9], tray: goal, now: 1, wrong: 'זה לא המקום. מסתכלים בתמונה ומנסים שוב.', top: `<div class="plan"><b>התמונה</b><div class="shf see" style="--c:4">${goal.map(x => `<span>${ic(x, 34)}</span>`).join('')}</div></div>`, done: () => { rm.pl++; groWin(rows + 3, 'איזה יופי! בדיוק כמו בתמונה!', groPlan); } });
+  shelfUI({ goal, cols: 4, item: k => [k, .9], tray: goal, now: 1, wrong: 'זה לא המקום. מסתכלים טוב בתמונה.', again: groPlan, top: `<div class="plan"><b>התמונה</b><div class="shf see" style="--c:4">${goal.map(x => `<span>${ic(x, 34)}</span>`).join('')}</div></div>`, done: () => { rm.pl++; groWin(rows + 3, 'איזה יופי! בדיוק כמו בתמונה!', groPlan); } });
 }
 // זיכרון קצר: מתחילים משלושה מוצרים, ומתקדמים עד שמונה. הרמה נשמרת
 const memN = () => clamp(3 + (S.groLv || 0), 3, 8);
@@ -88,9 +89,9 @@ function groMem() {
 function memRound() {
   const n = memN(), a = shuf(GOODS).map(g => g[0]), goal = a.slice(0, n), extra = n > 4 ? 2 : n > 3 ? 1 : 0, ms = 2000 + n * 900; let tries = 0, peeks = 0; tale('מסתכלים וזוכרים...');
   const u = shelfUI({ goal, cols: n < 5 ? n : n < 7 ? 3 : 4, item: k => [k, .95], tray: a.slice(0, n + extra), top: `<div class="tbar" id="tbar"><i></i></div><div class="row" id="pk" style="visibility:hidden"><button class="b w" id="peek">להציץ שוב</button></div>`,
-    miss: r => { tries++; sfx.bad(); tale(r ? `${r === 1 ? 'מוצר אחד כבר' : cnt(r, 'מוצר', 'מוצרים') + ' כבר'} במקום הנכון! ננסה את השאר?` : 'עוד לא. אפשר להציץ שוב בתמונה.'); },
-    done: () => { $('#pk').style.visibility = 'hidden'; const first = !tries && !peeks; S.groLv = clamp((S.groLv || 0) + (first ? 1 : tries + peeks > 3 ? -1 : 0), 0, 5); save(); groWin(first ? n + 2 : 4, first ? 'וואו! זכרת הכול בפעם הראשונה!' : 'כל הכבוד! המדף מסודר!', memRound); } });
-  const after = () => { $('#pk').style.visibility = ''; tale('עכשיו מסדרים! מה עמד איפה?'); }; u.show(ms, after);
+    miss: r => { tries++; return r ? `${r === 1 ? 'מוצר אחד כבר' : cnt(r, 'מוצר', 'מוצרים') + ' כבר'} במקום הנכון!` : 'עוד לא.'; }, again: memRound, lose: () => { $('#pk').style.visibility = 'hidden'; S.groLv = clamp((S.groLv || 0) - 1, 0, 5); save(); },
+    done: () => { $('#pk').style.visibility = 'hidden'; const first = !tries && !peeks; S.groLv = clamp((S.groLv || 0) + (first ? 1 : 0), 0, 5); save(); groWin(first ? n + 2 : 4, first ? 'וואו! זכרת הכול בפעם הראשונה!' : 'כל הכבוד! המדף מסודר!', memRound); } });
+  const after = () => { $('#pk').style.visibility = peeks ? 'hidden' : ''; tale('עכשיו מסדרים! מה עמד איפה?'); }; u.show(ms, after);
   $('#peek').onclick = () => { if (u.busy) return; sfx.tap(); peeks++; $('#pk').style.visibility = 'hidden'; u.show(2500, after); };
 }
 
