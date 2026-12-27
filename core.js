@@ -32,7 +32,7 @@ try { speechSynthesis.addEventListener('voiceschanged', loadV); } catch (e) {}
 // "סקווישי" כמו squishy באנגלית, עם צליל W
 const SAY = 'סְקוּאִישִׁי';
 // משפט באנגלית נקרא בקול אנגלי
-function speakEn(s, force) { if (!S.voice && !force) return; try { const a = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), v = a.find(v => /samantha|ava|allison|google us|aria|jenny/i.test(v.name)) || a.find(v => /karen|daniel|moira|google uk/i.test(v.name)) || a.find(v => v.default) || a.find(v => /US/i.test(v.lang)) || a[0]; if (!v) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = .8; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+function speakEn(s, force) { if (!S.voice && !force) return; try { const a = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), v = a.find(v => /samantha|ava|allison|google us|aria|jenny/i.test(v.name)) || a.find(v => /karen|daniel|moira|google uk/i.test(v.name)) || a.find(v => v.default) || a.find(v => /US/i.test(v.lang)) || a[0]; if (!v) { if (force) toast('במכשיר הזה אין קול באנגלית'); return; } speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = .8; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {} }
 function speak(s, force) { if (isEn(s)) return speakEn(s, force); if (!heb || (!S.voice && !force)) return; try { speechSynthesis.cancel(); const t = nikud(sayH(s)).replace(/([א-ת]?)סקווישי/g, (_, p) => (p === 'ה' ? 'הַ' : p === 'ב' ? 'בְּ' : p) + SAY), u = new SpeechSynthesisUtterance(t); u.voice = heb; u.lang = 'he-IL'; u.rate = .9; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 

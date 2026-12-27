@@ -23,7 +23,7 @@ const tabClean = () => { noTry(); rm.stop.forEach(f => f()); rm.stop = []; rm.cu
 // fresh פותח שאלה חדשה, oops סופר טעות. אחרי שתי טעויות out נקרא, ועוברים הלאה
 const tryUI = () => { const e = $('#tries'); if (e) { e.hidden = rm.tr == null; e.innerHTML = [0, 1].map(i => `<i class="${i < rm.tr ? 'x' : ''}">${i < rm.tr ? '✗' : ''}</i>`).join(''); e.setAttribute('aria-label', `טעויות: ${rm.tr || 0} מתוך 2`); } };
 const fresh = () => { rm.tr = 0; tryUI(); }, noTry = () => { if (rm) { rm.tr = null; tryUI(); } };
-function oops(say, out) { if (rm.tr > 1) return; rm.tr++; sfx.bad(); tryUI(); if (rm.tr < 2) { tale(isEn(say) ? say : say + ' נשאר עוד ניסיון אחד.'); return; } pan().querySelectorAll('button').forEach(b => b.disabled = true); out(); }
+function oops(say, out) { if (rm.tr > 1) return; rm.tr++; sfx.bad(); tryUI(); if (rm.tr < 2) { tale(isEn(say) ? say : say + ' נשאר עוד ניסיון אחד.'); return; } pan().querySelectorAll('button:not([data-en])').forEach(b => b.disabled = true); out(); }
 // הלקוח יוצא מאוכזב, ורואים מה הייתה התשובה הנכונה
 function noDeal(ans, next, say = pick(['חבל... זה לא מה שרציתי.', 'לא נורא. אולי בפעם אחרת.'])) {
   const u = rm.cust, g = u.look.lash, H = $('.stage').clientWidth / $('.stage').clientHeight * 150; tale(say); u.sad = 1; later(() => { if (rm.cust === u) Object.assign(u, { to: -H - 60, cb: 0 }); }, 1500);
