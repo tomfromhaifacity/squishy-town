@@ -3,10 +3,10 @@ const $ = s => document.querySelector(s), R = (a, b) => a + Math.random() * (b -
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
 const KEY = 'squishCity1';
-const S = { made: false, name: 'כרמל', money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, wal: 0, x: 1150, y: 635, voice: true, snd: true, tips: {},
+const S = { made: false, name: '', money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, wal: 0, x: 1150, y: 635, voice: true, snd: true, tips: {},
   look: { skin: '#fbcba3', hs: 'long', h: 'long', hair: '#5a3425', eye: '#5a3425', out: 'dress', c1: '#ff6f9c', c2: '#4fb0e0', shoe: '#ffffff', acc: 'bow', lash: 1 } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { const l = { ...S.look, ...o.look }; Object.assign(S, o); S.look = l; } } catch (e) {}
-delete S.nik; delete S.say; delete S.vn; // הגדרות ישנות: יש דיבוב אחד, תמיד מנוקד
+if (!S.made) S.name = ''; delete S.nik; delete S.say; delete S.vn; // הגדרות ישנות: יש דיבוב אחד, תמיד מנוקד
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 window.claude?.hot?.snapshot?.(() => S);
 
@@ -64,7 +64,7 @@ function curtain(fn) { const c = $('#curtain'); c.classList.add('on'); setTimeou
 
 // שיחה: opts = [[טקסט, פונקציה, מחלקה]]
 function dialog(look, name, text, opts = [['בסדר']]) {
-  const d = $('#dlg'); text = text.replace(/\{שם\}/g, S.name); d.hidden = false;
+  const d = $('#dlg'); text = text.replace(/\{שם\}/g, () => S.name); d.hidden = false;
   d.innerHTML = `<div class="sheet" role="dialog">${typeof look === 'string' ? ic(look, 104) : pic(look, 104, 1)}<div><h3>${esc(name)}</h3><p>${esc(text)}</p>${heb ? '<button class="ear">להקריא שוב</button>' : ''}</div><div class="o">${opts.map((o, i) => `<button class="b ${o[2] || (i ? 'w' : '')}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div></div>`; hyd(d);
   speak(text); d.querySelector('.ear')?.addEventListener('click', () => speak(text, 1));
   d.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { sfx.tap(); hush(); d.hidden = true; opts[b.dataset.i][1]?.(); });
@@ -89,11 +89,12 @@ function squish(root) {
 const colN = () => SQ.filter(s => S.col[s.id]).length;
 $('#bCol').onclick = () => { sfx.tap(); modal(`<h2>האוסף שלי</h2><p>יש לך ${allN()} מתוך ${TOT} סקווישי</p><div id="cg"></div><br><div class="row"><button class="b" data-x>לסגור</button></div>`, m => colUI(m.querySelector('#cg'))); };
 $('#bSet').onclick = function set() {
-  sfx.tap(); modal(`<h2>קול והגדרות</h2><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div><br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v5">קוד שמירה</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
+  sfx.tap(); modal(`<h2>הגדרות</h2><label class="lb" for="vn">איך קוראים לך?</label><div class="nmr"><input id="vn" maxlength="12" autocomplete="off" enterkeyhint="done"><button class="b" id="vs">לשמור</button></div><p>${heb ? 'אפשר לשמוע את המשחק מקריא את הטקסט.' : 'במכשיר הזה אין קול בעברית, אז המשחק לא יכול להקריא.'}</p><div class="row"><button class="b w" id="v1">צלילים: ${S.snd ? 'פועלים' : 'כבויים'}</button>${heb ? `<button class="b w" id="v2">הקראה: ${S.voice ? 'פועלת' : 'כבויה'}</button>` : ''}</div><br><div class="row"><button class="b" data-x>לסגור</button><button class="b w" id="v5">קוד שמירה</button><button class="b w" id="v3">משחק חדש</button></div>`, m => {
+    const nf = m.querySelector('#vn'), sn = () => { const v = nf.value.trim(); if (!v) { sfx.bad(); nf.focus(); return toast('צריך לכתוב שם'); } S.name = v; save(); nf.blur(); sfx.good(); toast(`נעים להכיר, ${v}!`, 1); }; nf.value = S.name; m.querySelector('#vs').onclick = sn; nf.onkeydown = e => { if (e.key === 'Enter') sn(); };
     m.querySelector('#v1').onclick = () => { S.snd = !S.snd; save(); set(); }; const b = m.querySelector('#v2'); if (b) b.onclick = () => { S.voice = !S.voice; hush(); save(); set(); };
     m.querySelector('#v5').onclick = saveCode;
     m.querySelector('#v3').onclick = () => modal(`<h2>להתחיל מהתחלה?</h2><p>הכסף, הלבבות והאוסף יימחקו.</p><div class="row"><button class="b" data-x>לא, להמשיך לשחק</button><button class="b w" id="v4">כן, למחוק הכול</button></div>`, m => m.querySelector('#v4').onclick = () => {
-      Object.assign(S, { made: false, money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, sl: [], nails: null, phone: 0, enLv: 0, schLv: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); delete S.look.nail; try { localStorage.removeItem(KEY + 'Ph'); shots = []; } catch (e) {} resetCity(); maker(1);
+      Object.assign(S, { made: false, name: '', money: 20, hearts: 0, gift: 0, col: {}, own: [], pets: [], pet: null, sets: [], lego: null, food: { bread: 2, milk: 1, applf: 1 }, groLv: 0, mathLv: 1, mathRun: 0, read: {}, sl: [], nails: null, phone: 0, enLv: 0, schLv: 0, wal: 0, paint: null, rm: { wall: '#c9b3ec', rug: '#ffe9a8', bed: '#ff8fb1', own: [], put: {} }, x: 1150, y: 635, tips: {} }); loadPaint(); if (ACC.find(a => a[0] === S.look.acc)?.[2]) S.look.acc = 'bow'; save(); m.hidden = true; hud(); delete S.look.nail; try { localStorage.removeItem(KEY + 'Ph'); shots = []; } catch (e) {} resetCity(); maker(1);
     });
   });
 };
@@ -105,7 +106,7 @@ function maker(mode, done) {
   const cols = (k, a) => `<div class="sw">${a.map(([v, n]) => `<button data-k="${k}" data-v="${v}" aria-label="${n}" title="${n}" style="background:${v}"></button>`).join('')}</div>`;
   const th = (k, a) => `<div class="sw">${a.map(([v, n, p]) => `<button class="t" data-k="${k}" data-v="${v}"><span data-th></span>${n}${p && !S.own.includes(v) ? `<br><b>${p} ₪</b>` : ''}</button>`).join('')}</div>`;
   m.innerHTML = `<div class="me"><canvas></canvas><h1>${mode === 1 ? 'עיר הסקווישי' : mode === 2 ? 'הארון שלי' : 'חנות הבגדים'}</h1></div><div class="opts">
-  ${mode === 1 ? `<h2><label for="nm">איך קוראים לדמות?</label></h2><input id="nm" maxlength="12" autocomplete="off">` : ''}
+  ${mode === 1 ? `<h2><label for="nm">איך קוראים לך?</label></h2><input id="nm" maxlength="12" autocomplete="off" placeholder="כותבים כאן את השם">` : ''}
   ${mode === 3 ? `<h2>יש לך <span id="mk">${S.money}</span> ₪. דברים מיוחדים:</h2>` : '<h2>תוספת</h2>'}${th('acc', accs)}
   <h2>שיער</h2>${th('h', HAIR)}<h2>צבע שיער</h2>${cols('hair', HCOL)}
   <h2>בגדים</h2>${th('out', OUT)}<h2>צבע למעלה</h2>${cols('c1', COL)}<h2>צבע למטה</h2>${cols('c2', COL)}<h2>נעליים</h2>${cols('shoe', COL)}
@@ -130,7 +131,7 @@ function maker(mode, done) {
     c.save(); c.translate(-88, -18); c.scale(.62, .62); art.bunny(c); c.restore(); c.save(); c.translate(90, -14); c.scale(.62, .62); art.donut(c); c.restore();
     hop = Math.max(0, hop - dt * 2.4); c.translate(0, -Math.sin(hop * Math.PI) * 26); drawPerson(c, L, { idle: t, t, blink: t % 3.4 < .13, wave: t % 6 < 1.6, dx: Math.sin(t * .7) * .5 });
   })(t0);
-  $('#ok').onclick = () => { if (nm) S.name = nm.value.trim() || 'כרמל'; au(); sfx.win(); curtain(() => { on = 0; m.hidden = true; m.innerHTML = ''; const first = !S.made; S.made = true; save(); $('#hud').hidden = false; done?.(); if (first) intro(); }); };
+  $('#ok').onclick = () => { if (nm) { const v = nm.value.trim(); if (!v) { sfx.bad(); m.querySelector('.opts').scrollTop = 0; nm.focus(); return toast('רגע! איך קוראים לך?', 1); } S.name = v; } au(); sfx.win(); curtain(() => { on = 0; m.hidden = true; m.innerHTML = ''; const first = !S.made; S.made = true; save(); $('#hud').hidden = false; done?.(); if (first) intro(); }); };
   thumbs(); m.querySelector('.opts').scrollTop = 0;
 }
 // אנשים אקראיים

@@ -161,3 +161,4 @@ canvas{display:block}
 .wd{display:inline-block;margin:2px 8px;white-space:nowrap}.encard{display:flex;gap:14px;align-items:center;justify-content:center;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 16px;max-width:520px;margin:0 auto 12px;font-size:21px}.encard p{margin:4px 0 0;font-size:18px}
 .g.four{grid-template-columns:repeat(2,1fr);max-width:340px;margin:auto}.many{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:300px;margin:0 auto}
 @media(max-width:640px){[data-r=school] .stage{flex-basis:29%}.tries{padding:3px 6px}.tries i{width:22px;height:22px}}
+.lb{display:block;font-weight:600;font-size:20px;margin:4px 0 6px}.nmr{display:flex;gap:8px;justify-content:center;margin:0 auto 14px;max-width:380px}.nmr input{flex:1;min-width:0;border:3px solid var(--ink);background:#fff;border-radius:18px;padding:8px 14px;font-size:21px;user-select:text;-webkit-user-select:text}
